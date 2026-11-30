@@ -64,12 +64,12 @@ $gioco = Primo @(
 $vic = Primo @(
     $conf.Victory,
     (Join-Path $here 'victory.exe'),
-    (Join-Path  '..\Broadside-RT\target\release\victory.exe')
+    (Join-Path $here '..\Broadside-RT\target\release\victory.exe')
 )
 $streamline = Primo @(
     $conf.Streamline,
     (Join-Path $here 'nvidia-sdk\Streamline\bin\x64'),
-    (Join-Path  '..\Broadside-RT\nvidia-sdk\Streamline\bin\x64')
+    (Join-Path $here '..\Broadside-RT\nvidia-sdk\Streamline\bin\x64')
 )
 $fidelityfx = Primo @(
     $conf.FidelityFx,
