@@ -1,5 +1,10 @@
 # pasta-shader
 
+> A menu launcher for VIctory-family layers (Broadside-RT, foxhound) on an **8 GB** GPU:
+> the four memory caps that took one machine from 4 fps to 21, a guard against two
+> instances, and a one-command installer. No game files, no NVIDIA or AMD DLLs.
+> The menu and the documentation are in Italian.
+
 Un **launcher con menu** per far girare i layer della famiglia VIctory (Broadside-RT,
 foxhound) su una scheda da **8 GB di memoria video**.
 
