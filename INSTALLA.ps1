@@ -36,6 +36,27 @@ function Step([string]$t) { Write-Host ''; Write-Host "== $t" -ForegroundColor C
 function Ok([string]$t) { Write-Host "   $t" -ForegroundColor Green }
 function Warn([string]$t) { Write-Host "   $t" -ForegroundColor Yellow }
 
+function RunWithHeartbeat([string]$exe, [string[]]$arguments, [string]$label) {
+    # The layer's preload prints its own counter, but between updates the console looks
+    # dead for minutes and people close it. A line every 15 seconds says it is alive.
+    # System.Diagnostics is used instead of Start-Process: a -PassThru object has no
+    # exit code here, even after WaitForExit, and the caller needs it.
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $exe
+    $psi.UseShellExecute = $false
+    $psi.Arguments = (($arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' ')
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $start = Get-Date
+    while (-not $proc.HasExited) {
+        Start-Sleep -Seconds 15
+        if ($proc.HasExited) { break }
+        $elapsed = [int]((Get-Date) - $start).TotalSeconds
+        Write-Host ("   {0}: {1} s elapsed, still working - do not close this window" -f $label, $elapsed) -ForegroundColor DarkGray
+    }
+    $proc.WaitForExit()
+    return $proc.ExitCode
+}
+
 Write-Host ''
 Write-Host '  pasta-shader  -  installer' -ForegroundColor White
 Write-Host '  =========================='

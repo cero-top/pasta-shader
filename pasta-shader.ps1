@@ -117,6 +117,27 @@ $S = @{
 }
 function T([string]$k) { return $S[$k][$lang] }
 
+function RunWithHeartbeat([string]$exe, [string[]]$arguments, [string]$label) {
+    # The layer's preload prints its own counter, but between updates the console looks
+    # dead for minutes and people close it. A line every 15 seconds says it is alive.
+    # System.Diagnostics is used instead of Start-Process: a -PassThru object has no
+    # exit code here, even after WaitForExit, and the caller needs it.
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $exe
+    $psi.UseShellExecute = $false
+    $psi.Arguments = (($arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' ')
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $start = Get-Date
+    while (-not $proc.HasExited) {
+        Start-Sleep -Seconds 15
+        if ($proc.HasExited) { break }
+        $elapsed = [int]((Get-Date) - $start).TotalSeconds
+        Write-Host ("   {0}: {1} s elapsed, still working - do not close this window" -f $label, $elapsed) -ForegroundColor DarkGray
+    }
+    $proc.WaitForExit()
+    return $proc.ExitCode
+}
+
 # ---------------- paths ----------------
 function Primo([string[]]$c) { foreach ($x in $c) { if ($x -and (Test-Path $x)) { return $x } } return $null }
 
@@ -228,9 +249,9 @@ function Prepara([bool]$tutto) {
     Write-Host ''
     if ($dati) { $env:VICTORY_HOME = $dati }
     if ($streamline) { $env:VICTORY_STREAMLINE_DIR = $streamline }
-    & $vic @argList
+    $code = RunWithHeartbeat $vic $argList (T 'prepTitolo')
     Write-Host ''
-    if ($LASTEXITCODE -eq 0) { Write-Host ('  ' + (T 'prepFatto')) -ForegroundColor Green }
+    if ($code -eq 0) { Write-Host ('  ' + (T 'prepFatto')) -ForegroundColor Green }
     else { Write-Host ('  ' + (T 'prepKo')) -ForegroundColor Yellow }
     Write-Host ''
     Read-Host ('  ' + (T 'prepTorna'))
