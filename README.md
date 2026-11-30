@@ -103,23 +103,66 @@ Stampa il profilo e il comando esatto che userebbe.
 
 ## Il menu
 
-Quello che si vede al doppio clic (testo vero, non un disegno):
+Un profilo per classe di memoria video. Il launcher chiede **quanta VRAM hai**, non che
+scheda: i tetti di memoria e la risoluzione interna seguono.
 
 ```
-============================================================
+==============================================================
     pasta-shader  -  launcher
-============================================================
+==============================================================
 
-   1   NORMALE       720p + DLSS Quality
-   2   ZONE PESANTI  540p + DLSS Performance
-   3   LEGGERO       360p + Ultra Performance
-   4   DIAGNOSTICA   720p + strumenti accesi
+    Scegli in base alla memoria video della tua scheda:
 
-   Invio = ultima scelta usata [1]
+    1   24 GB   1440p + DLSS Quality              (stima)
+    2   16 GB   1440p + DLSS Balanced             (stima)
+    3   12 GB   1440p + DLSS Performance          (stima)
+    4    8 GB   720p + DLSS Quality            <= misurato
+    5    6 GB   540p + DLSS Performance           (stima)
+    6      -     Diagnostica (720p + F2/F3)
 
-Scelta:
+   P   Prepara shader e pipeline (5-25 minuti, una volta)
+
+   Invio = ultima scelta usata [4]
 ```
 
+| Profilo | Texture sulla scheda | Copie in RAM | Linea del budget | Scena |
+|---|---|---|---|---|
+| 1 · 24 GB | 14.000 MB | 6.000 MB | 88 % | 1440p, DLSS Quality |
+| 2 · 16 GB | 9.000 MB | 4.000 MB | 86 % | 1440p, DLSS Balanced |
+| 3 · 12 GB | 6.500 MB | 3.000 MB | 84 % | 1440p, DLSS Performance |
+| **4 · 8 GB** | **4.200 MB** | **2.000 MB** | **78 %** | **720p, DLSS Quality** |
+| 5 · 6 GB | 2.400 MB | 1.200 MB | 70 % | 540p, DLSS Performance |
+| 6 · diagnostica | come l'8 GB | come l'8 GB | 78 % | 720p + F2, F3, tempi per stadio |
+
+**Onestà sui numeri**: il profilo **8 GB è quello misurato** (4 → 21 fps su una RTX 3060 Ti,
+vedi sotto). Gli altri sono derivati in proporzione — le stesse quote sul budget, la stessa
+struttura — e **non sono stati provati**: prendili come punto di partenza da correggere, non
+come numeri verificati. Se hai una 12 GB e scopri i valori giusti, mandali.
+
+Ogni profilo, oltre ai tetti, spegne quello che su una scheda normale costa memoria video
+senza dare niente: frame generation, MFG Unlocker, Ray Reconstruction, HDR10, ray tracing.
+
+## Preparazione: shader e pipeline (voce P)
+
+Serve a togliere gli scatti, e vale la pena capire perché.
+
+Il titolo non arriva con i programmi già compilati per la tua scheda: il layer li traduce
+mentre giochi. La prima volta che il gioco incontra un effetto nuovo — un'arma, un'ombra,
+una zona — si ferma a compilarlo, e si vedono blocchi da 100-200 ms. La voce **P** li
+compila tutti prima:
+
+| Parte | Cosa fa | Tempo |
+|---|---|---|
+| 1 | traduce gli shader del gioco (circa 26.900) | 1-2 minuti |
+| 2 | costruisce le pipeline che le run precedenti hanno usato | da pochi minuti a 25 |
+
+Va rifatta **dopo un aggiornamento del driver NVIDIA** (le pipeline del driver cambiano) e
+**dopo la prima mezz'ora di gioco**, per fissare le pipeline nuove che il gioco ha creato.
+Si può interrompere con CTRL+C: riprende da dove era rimasto.
+
+Il launcher la propone da solo quando la cartella dei dati del layer non esiste ancora, cioè
+al primo avvio su quella macchina. `-Prepara` la esegue senza passare dal menu, e
+`-Prepara -NoStart` stampa solo il comando.
 ## v1.0 — cosa è stato misurato
 
 Tutto su una macchina: Windows 11 24H2, Ryzen 5 5600X, 32 GB, **RTX 3060 Ti 8 GB**,

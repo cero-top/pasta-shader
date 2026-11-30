@@ -100,6 +100,28 @@ Expand-Archive "$env:TEMP\repo.zip" "$env:TEMP\prova" -Force
 **Mai** `git archive | tar -x`: passando dallo standard output di PowerShell il flusso
 binario si corrompe e l'archivio esce "damaged tar archive".
 
+## I profili
+
+I profili sono per **classe di memoria video**, non per scheda: 24, 16, 12, 8 e 6 GB, più
+una voce di diagnostica. Ognuno porta i suoi tre tetti (`Budget`, `Soft`, `Room`) e la sua
+scena. Quando ne tocchi uno:
+
+- **aggiorna la tabella nel README** nello stesso commit: due tabelle che divergono sono
+  peggio di nessuna tabella;
+- **non presentare come misurato ciò che non lo è.** Solo il profilo 8 GB è stato misurato
+  (4 → 21 fps su una RTX 3060 Ti); gli altri sono derivati in proporzione e la parola
+  "stima" resta nel menu e nel README finché qualcuno non li prova;
+- il pavimento dei tetti è **4.200 MB** sul profilo 8 GB: sotto, il layer rifiuta le texture
+  e il quadro diventa scuro (25.000 rifiuti contati in una run). Gli altri profili scendono
+  in proporzione, mai sotto i 2.400 MB.
+
+## La preparazione (voce P)
+
+`preload` traduce gli shader e costruisce le pipeline che le run precedenti hanno usato. È
+l'unica cosa che toglie gli stalli da 100-200 ms, e va rifatta dopo ogni cambio di driver o
+di traduttore. Non toglierla dal menu e non nascondere il tempo che ci vuole: un utente che
+la interrompe a metà deve sapere che riprende da dove era.
+
 ## Mappa dei file
 
 | File | Cosa ci sta dentro |

@@ -4,15 +4,16 @@
 
 COSA E'
 
-Un launcher con menu per far girare il gioco su una scheda da 8 GB.
+Un launcher con menu per far girare il gioco su schede da 6 a 24 GB.
 Non contiene il gioco: serve la tua copia.
 
 
 PRIMA DI INIZIARE - tre controlli
 
-1. Hai la tua copia del gioco installata, e sai in quale cartella sta.
+1. Hai la tua copia del gioco installata, e sai in quale cartella sta
+   (quella con l'eseguibile del titolo).
 
-2. Windows 10 o 11 a 64 bit, 32 GB di RAM.
+2. Windows 10 o 11 a 64 bit, e almeno 32 GB di RAM.
 
 3. Il file di paging di Windows e' ATTIVO:
    Pannello di controllo > Sistema > Avanzate > Prestazioni >
@@ -20,48 +21,66 @@ PRIMA DI INIZIARE - tre controlli
    Senza, il gioco si chiude durante il caricamento.
 
 
-INSTALLAZIONE
+INSTALLAZIONE (una volta sola)
 
 1. Copia tutto il contenuto di questa cartella DENTRO la cartella del
-   gioco (quella con l'eseguibile del titolo). Se Windows chiede,
-   scegli "Unisci".
+   gioco (quella con l'eseguibile). Se Windows chiede, scegli "Unisci".
 
-2. La prima volta lancia "1-prepara.cmd": traduce shader e pipeline,
-  5-10 minuti. Non chiudere la finestra.
+2. Lancia INSTALLA.cmd. Fa tutto da solo: prende il programma dalla
+   release ufficiale (e ne controlla la firma SHA-256), scarica i file
+   di NVIDIA, prepara shader e pipeline, crea l'icona sul desktop.
+   Sono 10-15 minuti: non chiudere la finestra.
 
-3. Doppio clic su "3-collega-desktop.cmd": crea l'icona sul desktop.
+   Se preferisci farlo a mano: 1-prepara.cmd e poi 3-collega-desktop.cmd.
 
 
 GIOCARE
 
 - Doppio clic sull'icona (oppure su PASTA.cmd).
-- Scegli il profilo: 1 e' quello normale, Invio ripete l'ultimo.
+- Il menu chiede QUANTA MEMORIA VIDEO hai, non che scheda:
+     1 = 24 GB      2 = 16 GB      3 = 12 GB
+     4 = 8 GB       5 = 6 GB       6 = diagnostica
+  Scegli quella della tua scheda. Invio ripete l'ultima scelta.
 - Alla schermata di caricamento PREMI INVIO.
 - In gioco: F1 menu, F2 "cosa limita gli fps", F3 statistiche.
+
+
+LA VOCE "P" DEL MENU: PREPARA SHADER E PIPELINE
+
+Serve a togliere gli scatti, e ci vuole tempo: 5-25 minuti.
+Il gioco traduce i suoi programmi mentre gioca, e si ferma ogni volta
+che ne incontra uno nuovo (blocchi da 100-200 ms). La voce P li traduce
+tutti prima: circa 26.900 shader, poi le pipeline.
+
+Va rifatta dopo ogni aggiornamento del driver NVIDIA, e dopo la prima
+mezz'ora di gioco. Si puo interrompere con CTRL+C: riprende da dove era.
 
 
 PRIMA DI GIOCARE, CHIUDI
 
 Browser, Discord, OBS e tutto quello che usa la scheda video.
-Su questa scheda la differenza e' fra 20 fps e 4.
+Su una scheda da 8 GB la differenza e' fra 20 fps e 4.
 
 
 COSA ASPETTARTI
 
-- circa 20 fps nelle zone normali, 26-31 in quelle leggere;
-- 9-15 nelle zone molto affollate: li' prova il profilo 2 (540p);
-- i primi secondi di ogni sessione sono piu' lenti: normale.
+- sul profilo 8 GB, misurato: circa 20 fps nelle zone normali, 26-31
+  in quelle leggere, 9-15 nelle zone molto affollate;
+- gli altri profili sono stime: se qualcosa non torna, cambia profilo;
+- i primi secondi di ogni sessione sono piu' lenti: normale;
+- la scheda video resta quasi ferma: il limite e' il processore.
 
 
 SE QUALCOSA NON VA
 
 - "il gioco risulta gia' aperto": chiudilo dal suo menu e rilancia.
   Due copie insieme fanno diventare il quadro nero.
-- schermo nero all'ingresso in una zona: aspetta 30 secondi. Se resta,
+- schermo nero all'ingresso in una zona: aspetta 30 secondi; se resta,
   chiudi e riapri (una volta sola).
-- non parte: lancia "PASTA.cmd -Profilo 1 -NoStart" e leggi cosa dice.
+- non parte: lancia  PASTA.cmd -Profilo 4 -NoStart  e leggi cosa dice.
 
 
 SE AGGIORNI IL DRIVER NVIDIA
 
-Rilancia "1-prepara.cmd". Le pipeline vanno ricostruite.
+Rifai la voce P del menu (o 1-prepara.cmd). Le pipeline del driver
+cambiano, e senza rifarlo tornano gli scatti.
