@@ -22,6 +22,12 @@ GPL-3.0-or-later. Do not add layer code, layer binaries or game files here.
   standard (`%LOCALAPPDATA%\victory`).
 - **GPL-3.0-or-later** for everything in here.
 
+## Language of the product
+
+English is the default in the UI (en), Italian is a configuration choice (Lingua = it).
+Code, comments, the installer and this file are English. ISTRUZIONI.txt stays Italian on
+purpose: it is the guide for a non-technical Italian user, and translating it loses them.
+
 ## Target platform: Windows PowerShell 5.1
 
 The launcher must run on the PowerShell Windows already has, not the newest. Therefore:

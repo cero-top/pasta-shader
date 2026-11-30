@@ -5,8 +5,8 @@
 **A menu launcher for VIctory-family layers (Broadside-RT, foxhound) on 6 to 24 GB GPUs.**
 Profiles by video memory, a guard against two instances, and a one-command installer.
 
-*Made in Italy, by an Italian.* The UI speaks English and Italian; the launcher picks the
-language from Windows and `pasta.ini` can force it (`Lingua = it` or `en`).
+*Made in Italy, by an Italian.* The UI is bilingual: **English by default**, Italian with
+`Lingua = it` in `pasta.ini` (or `-Lingua it`).
 
 > **No game files are included**: no executable, no assets, no dump. Bring your own legally
 > obtained copy. Not affiliated with or endorsed by any publisher, NVIDIA or AMD.
@@ -156,7 +156,7 @@ Copy `pasta.ini.example` to `pasta.ini`. All keys are optional.
 | `Fps` | frame cap | `30` |
 | `Autopilot` | press Enter by itself on waiting screens | `1` |
 | `Profilo` | starting profile | `4` |
-| `Lingua` | `it` or `en`; empty follows Windows | — |
+| `Lingua` | `en` (default) or `it` | `en` |
 
 Dry runs, no launch:
 

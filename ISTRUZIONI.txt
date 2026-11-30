@@ -7,6 +7,11 @@ COSA E'
 Un launcher con menu per far girare il gioco su schede da 6 a 24 GB.
 Non contiene il gioco: serve la tua copia.
 
+Il menu e' in INGLESE di serie; per averlo in italiano aggiungi questa riga
+nel file pasta.ini (nella cartella del gioco):
+
+    Lingua = it
+
 
 PRIMA DI INIZIARE - tre controlli
 

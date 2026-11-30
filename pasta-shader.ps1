@@ -41,9 +41,11 @@ if (Test-Path $ini) {
 }
 
 # ---------------- language ----------------
+# English by default: this is the public face of the project. Italian is one key away
+# (Lingua = it in pasta.ini, or -Lingua it).
 $lang = $Lingua
 if (-not $lang) { $lang = $conf.Lingua }
-if (-not $lang) { $lang = if ((Get-Culture).TwoLetterISOLanguageName -eq 'it') { 'it' } else { 'en' } }
+if (-not $lang) { $lang = 'en' }
 $lang = $lang.ToLower()
 if ($lang -notin @('it', 'en')) { $lang = 'en' }
 
