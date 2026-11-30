@@ -1,5 +1,5 @@
 ﻿========================================================
-  AVVIO 8GB - istruzioni rapide
+  pasta-shader - istruzioni rapide
 ========================================================
 
 COSA E'
@@ -34,7 +34,7 @@ INSTALLAZIONE
 
 GIOCARE
 
-- Doppio clic sull'icona (oppure su AVVIO.cmd).
+- Doppio clic sull'icona (oppure su PASTA.cmd).
 - Scegli il profilo: 1 e' quello normale, Invio ripete l'ultimo.
 - Alla schermata di caricamento PREMI INVIO.
 - In gioco: F1 menu, F2 "cosa limita gli fps", F3 statistiche.
@@ -59,7 +59,7 @@ SE QUALCOSA NON VA
   Due copie insieme fanno diventare il quadro nero.
 - schermo nero all'ingresso in una zona: aspetta 30 secondi. Se resta,
   chiudi e riapri (una volta sola).
-- non parte: lancia "AVVIO.cmd -Profilo 1 -NoStart" e leggi cosa dice.
+- non parte: lancia "PASTA.cmd -Profilo 1 -NoStart" e leggi cosa dice.
 
 
 SE AGGIORNI IL DRIVER NVIDIA

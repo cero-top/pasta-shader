@@ -1,4 +1,4 @@
-# avvio-8gb
+# pasta-shader
 
 Un **launcher con menu** per far girare i layer della famiglia VIctory (Broadside-RT,
 foxhound) su una scheda da **8 GB di memoria video**.
@@ -21,7 +21,7 @@ protezioni che servono davvero.
 | **Ricorda la scelta** | Invio ripete l'ultimo profilo |
 | **Tetti di memoria** | i quattro `--set` che rendono giocabile una scheda da 8 GB |
 | **Spegne lo spreco** | frame generation, mod di terzi, ray reconstruction, HDR e ray tracing: su 8 GB occupano memoria video senza dare nulla |
-| **Configurazione fuori dal codice** | `avvio.ini`, con percorsi e tetti; nessun percorso cucito dentro lo script |
+| **Configurazione fuori dal codice** | `pasta.ini`, con percorsi e tetti; nessun percorso cucito dentro lo script |
 | **Percorsi cercati da solo** | `victory.exe`, la cartella del gioco, le DLL NVIDIA e AMD accanto al launcher |
 
 ## Le misure che lo giustificano
@@ -49,8 +49,8 @@ Il protocollo per rifare le misure: [docs/protocollo-misura.md](docs/protocollo-
 
 1. metti il launcher **nella cartella del gioco** (quella dell'eseguibile del titolo), con
    `victory.exe` e le cartelle `nvidia-sdk\` e `amd-sdk\` accanto — oppure indica i percorsi
-   in `avvio.ini`;
-2. doppio clic su **`AVVIO.cmd`**;
+   in `pasta.ini`;
+2. doppio clic su **`PASTA.cmd`**;
 3. scegli il profilo (Invio = l'ultimo usato);
 4. alla schermata di caricamento **premi Invio**;
 5. in gioco: **F1** menu, **F2** cosa limita gli fps, **F3** statistiche.
@@ -59,7 +59,7 @@ Prima di giocare chiudi browser, Discord e OBS: su 8 GB è la differenza fra 20 
 
 ## Configurazione
 
-Copia `avvio.ini.example` in `avvio.ini` e sistema quello che ti serve. Le voci:
+Copia `pasta.ini.example` in `pasta.ini` e sistema quello che ti serve. Le voci:
 
 | Voce | Significato | Default |
 |---|---|---|
@@ -78,7 +78,7 @@ Copia `avvio.ini.example` in `avvio.ini` e sistema quello che ti serve. Le voci:
 Prova senza lanciare niente:
 
 ```
-AVVIO.cmd -Profilo 2 -NoStart
+PASTA.cmd -Profilo 2 -NoStart
 ```
 
 Stampa il profilo e il comando esatto che userebbe.

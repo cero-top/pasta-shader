@@ -1,5 +1,5 @@
 # =============================================================
-#  AVVIO 8GB - launcher con menu per layer VIctory / Broadside-RT
+#  pasta-shader - launcher con menu per layer VIctory / Broadside-RT
 #
 #  Perche' esiste: su una scheda da 8 GB i layer di questa famiglia
 #  hanno bisogno di quattro tetti di memoria e di un profilo a bassa
@@ -8,11 +8,11 @@
 #  launcher mette insieme le due cose, con un menu.
 #
 #  Uso:
-#    AVVIO.cmd                    menu
-#    AVVIO.cmd -Profilo 1         un profilo senza menu
-#    AVVIO.cmd -Profilo 4 -NoStart  mostra cosa lancerebbe, senza lanciarlo
+#    PASTA.cmd                    menu
+#    PASTA.cmd -Profilo 1         un profilo senza menu
+#    PASTA.cmd -Profilo 4 -NoStart  mostra cosa lancerebbe, senza lanciarlo
 #
-#  Configurazione: avvio.ini accanto a questo file (vedi avvio.ini.example).
+#  Configurazione: pasta.ini accanto a questo file (vedi pasta.ini.example).
 # =============================================================
 param(
     [string]$Profilo = '',
@@ -37,7 +37,7 @@ $conf = @{
     Profilo        = '1'
 }
 
-$ini = Join-Path $here 'avvio.ini'
+$ini = Join-Path $here 'pasta.ini'
 if (Test-Path $ini) {
     foreach ($riga in Get-Content $ini) {
         $r = $riga.Trim()
@@ -99,7 +99,7 @@ if (-not $gioco) { Esci @"
 MANCA l'eseguibile del gioco.
 
 Metti questo launcher nella cartella che contiene l'eseguibile del
-titolo, oppure indica il percorso in avvio.ini:
+titolo, oppure indica il percorso in pasta.ini:
 
     Gioco = D:\Games\MiaCopia\game_scarlett_master.exe
 "@ }
@@ -114,7 +114,7 @@ compili da Broadside-RT:
     cd Broadside-RT
     cargo build --release
 
-e poi in avvio.ini:   Victory = ...\Broadside-RT\target\release\victory.exe
+e poi in pasta.ini:   Victory = ...\Broadside-RT\target\release\victory.exe
 "@ }
 
 # ---------------- profili ----------------
@@ -125,7 +125,7 @@ $profili = [ordered]@{
     '4' = @{ Nome = 'DIAGNOSTICA   720p + strumenti accesi'; Scena = @('--series-s','--dlss','quality');                                           Extra = @('--set','VICTORY_ADVISOR=1','--set','VICTORY_STAGE_TIMES=2','--set','VICTORY_RELAY_TIMING=1','--set','VICTORY_PANEL=1') }
 }
 
-$ultimaFile = Join-Path $here 'avvio-ultima-scelta.txt'
+$ultimaFile = Join-Path $here 'pasta-ultima.txt'
 $prec = if ($conf.Profilo -and $profili.Contains($conf.Profilo)) { $conf.Profilo } else { '1' }
 if (Test-Path $ultimaFile) {
     $l = (Get-Content $ultimaFile -Raw).Trim()
@@ -136,7 +136,7 @@ if (-not $Profilo) {
     while (-not $profili.Contains($Profilo)) {
         Clear-Host
         Write-Host '============================================================'
-        Write-Host '    AVVIO 8GB  -  launcher'
+        Write-Host '    pasta-shader  -  launcher'
         Write-Host '============================================================'
         Write-Host ''
         foreach ($k in $profili.Keys) { Write-Host ("   {0}   {1}" -f $k, $profili[$k].Nome) }

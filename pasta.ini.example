@@ -1,7 +1,7 @@
-# ============================================================
-#  avvio.ini  -  configurazione del launcher
+﻿# ============================================================
+#  pasta.ini  -  configurazione del launcher
 #
-#  Copia questo file in "avvio.ini" e sistema i percorsi.
+#  Copia questo file in "pasta.ini" e sistema i percorsi.
 #  Tutte le voci sono facoltative: se mancano, il launcher cerca
 #  da solo accanto a se (victory.exe, la cartella del gioco,
 #  nvidia-sdk\, amd-sdk\, victory-data\).
