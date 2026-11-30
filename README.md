@@ -232,6 +232,6 @@ Here there is only the launcher, the configuration and the measurements.
 ---
 
 *Italiano*: il menu e il launcher parlano anche italiano (lo scelgono da Windows). Le
-istruzioni rapide per chi non è tecnico sono in [ISTRUZIONI.txt](ISTRUZIONI.txt), il manuale
-completo in `MANUALE.txt` del pacchetto, e le regole per chi modifica il codice in
+istruzioni rapide per chi non è tecnico sono in [ISTRUZIONI.txt](ISTRUZIONI.txt), la guida
+passo-passo in [docs/quickstart.it.md](docs/quickstart.it.md), e le regole per chi modifica il codice in
 [AGENTS.md](AGENTS.md) — in italiano, come il resto della documentazione interna.

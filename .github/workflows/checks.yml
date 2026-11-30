@@ -73,6 +73,27 @@ jobs:
             exit 1
           }
 
+      - name: relative links in the documentation resolve
+        shell: pwsh
+        run: |
+          # A README that points at a file which is not here is worse than no reference:
+          # this caught a citation of MANUALE.txt left over after the package was renamed.
+          $fail = $false
+          foreach ($f in (Get-ChildItem -Recurse -Include *.md)) {
+            $text = Get-Content $f.FullName -Raw
+            foreach ($m in [regex]::Matches($text, '\]\(([^)]+)\)')) {
+              $target = $m.Groups[1].Value
+              if ($target -match '^(https?:|#|mailto:)') { continue }
+              $path = $target -replace '#.*$', ''
+              if (-not (Test-Path (Join-Path $f.DirectoryName $path))) {
+                $fail = $true
+                Write-Host "::error file=$($f.FullName)::broken link to $target"
+              }
+            }
+          }
+          if ($fail) { exit 1 }
+          Write-Host 'ok: every relative link resolves'
+
       - name: required files are there
         shell: pwsh
         run: |
