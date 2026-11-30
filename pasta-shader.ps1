@@ -79,7 +79,7 @@ $fidelityfx = Primo @(
 $dati = Primo @(
     $conf.VictoryHome,
     (Join-Path $here 'victory-data'),
-    (Join-Path C:\Users\CERO\AppData\Local 'victory')
+    (Join-Path $env:LOCALAPPDATA 'victory')
 )
 
 # ---------------- protezioni ----------------
