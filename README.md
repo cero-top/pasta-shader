@@ -124,9 +124,9 @@ exist yet.
 6. precompiles shaders and pipelines;
 7. creates a desktop shortcut.
 
-`INSTALLA.cmd -Prova` does all of it **without changing anything**: it downloads, verifies,
-extracts and prints what it would do. `-SenzaPreload` skips step 6, `-Avvia` launches at the
-end.
+`INSTALLA.cmd -Test` does all of it **without changing anything**: it downloads, verifies,
+extracts and prints what it would do. `-SkipPreload` skips step 6, `-Launch` starts the game at
+the end. The Italian names (`-Prova`, `-SenzaPreload`, `-Avvia`, `-Cartella`) still work as aliases.
 
 **By hand**: put `victory.exe` and the `nvidia-sdk\` folder next to the game, run
 `PASTA.cmd`, choose your memory class, and press Enter at the loading screen.

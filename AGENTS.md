@@ -1,151 +1,152 @@
-# Note per chi mette mano a questo repository
+# Notes for anyone changing this repository
 
-Vale per persona o agente. Corto di proposito: leggilo prima della prima modifica.
+For a person or an agent. Deliberately short: read it before the first edit.
 
-## Che cos'è, e che cosa non è
+## Scope
 
-Qui c'è **solo il launcher**: menu, guardia sulle istanze, tetti di memoria, installer, e le
-misure che li giustificano. Il layer (il programma che fa girare il gioco) sta altrove:
-[Kemerd/Broadside-RT](https://github.com/Kemerd/Broadside-RT), GPL-3.0-or-later.
+This repository holds **the launcher only**: menu, single-instance guard, memory limits,
+profile table, installer, and the measurements that justify them. The layer that runs the
+title lives elsewhere: [Kemerd/Broadside-RT](https://github.com/Kemerd/Broadside-RT),
+GPL-3.0-or-later. Do not add layer code, layer binaries or game files here.
 
-Non aggiungere qui codice del layer, binari del layer, né file del gioco.
+## Rules that are not negotiable
 
-## Regole che non si trattano
+- **No game files**, in any form: executables, assets, dumps, or logs whose paths name the
+  title.
+- **No NVIDIA or AMD DLLs.** Their licences forbid redistribution; the layer fetches them
+  with `victory.exe get-dlss` and `get-fsr`. They are in `.gitignore` for that reason.
+- **No title name anywhere**: not in code, comments, documentation, commit messages, file
+  or folder names. The upstream family of projects forbids it with no exceptions. Write
+  "the title".
+- **No personal paths** in code or examples. Fallbacks are either relative to `$here` or
+  standard (`%LOCALAPPDATA%\victory`).
+- **GPL-3.0-or-later** for everything in here.
 
-- **Niente file del gioco**, in nessuna forma: eseguibili, asset, dump, log con percorsi che
-  nominano il titolo.
-- **Niente DLL di NVIDIA o di AMD.** Le loro licenze non permettono la ridistribuzione: si
-  scaricano con `victory.exe get-dlss` e `get-fsr`. Per questo sono in `.gitignore`.
-- **Nessun nome di titolo**, da nessuna parte: né in codice, né in commenti, documentazione,
-  messaggi di commit, nomi di file o cartelle. La famiglia di progetti a monte lo vieta
-  senza eccezioni. Si scrive "il titolo".
-- **Nessun percorso personale** nel codice o negli esempi: i ripieghi sono relativi a
-  `$here` oppure standard (`%LOCALAPPDATA%\victory`).
-- **GPL-3.0-or-later** per tutto quello che c'è qui.
+## Target platform: Windows PowerShell 5.1
 
-## La piattaforma: Windows PowerShell 5.1
+The launcher must run on the PowerShell Windows already has, not the newest. Therefore:
 
-Il launcher deve girare sul PowerShell che Windows ha già, non sull'ultimo. Quindi:
+- no `??`, `?.`, ternary `x ? a : b`, `ForEach-Object -Parallel`, `Join-String`,
+  `Get-Content -AsByteStream`;
+- `$home`, `$host`, `$args`, `$input`, `$error` are **reserved or read-only**: a variable
+  named `$home` breaks the script on every start (this was the repository's first bug);
+- no `Set-StrictMode`: the code relies on optional configuration values;
+- for optional values use `if ($value) { ... }`, not a null-coalescing operator.
 
-- **niente** `??`, `?.`, operatore ternario `x ? a : b`, `ForEach-Object -Parallel`,
-  `Join-String`, `Get-Content -AsByteStream`;
-- `$home`, `$host`, `$args`, `$input`, `$error` sono **variabili riservate o di sola
-  lettura**: una variabile che si chiama `$home` fa fallire lo script a ogni avvio (è
-  successo, ed è il primo bug che questo repository ha avuto);
-- `Set-StrictMode` no: il codice usa valori facoltativi della configurazione;
-- per i parametri facoltativi, `if ($valore) { ... }`, non l'operatore di coalescenza.
-
-Verifica sempre con `powershell.exe` (5.1), non solo con `pwsh` (7):
+Always verify with `powershell.exe` (5.1), not only with `pwsh` (7):
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\pasta-shader.ps1 -Profilo 1 -NoStart
+powershell -NoProfile -ExecutionPolicy Bypass -File .\pasta-shader.ps1 -Profilo 4 -NoStart
 ```
 
-## Costruire comandi: la trappola numero due
+## Building command lines: the second trap
 
-In PowerShell `'--set', 'NOME=' + $valore` **non** produce un solo argomento: la virgola ha
-precedenza più alta della somma, quindi l'array diventa `'--set'`, `'NOME='`, `$valore` e la
-riga di comando esce `--set NOME= 4200` — uno switch **vuoto** e un argomento vagante. I
-tetti non vengono applicati, e non si vede nessun errore.
+In PowerShell, `'--set', 'NAME=' + $value` does **not** produce one argument: the comma binds
+tighter than the addition, so the array becomes `'--set'`, `'NAME='`, `$value` and the command
+line comes out as `--set NAME= 4200` — an **empty** switch plus a stray argument. The limits
+are never applied and nothing is logged.
 
-Sempre fra parentesi:
+Always parenthesise:
 
 ```powershell
 '--set', ('VICTORY_TEXTURE_BUDGET_MB=' + $conf.TextureBudget)
 ```
 
-Corollario: quando generi codice o configurazione con `.Replace()`, usa **stringhe a
-virgolette singole**. Con le doppie, `$here` e `$env:LOCALAPPDATA` vengono espansi *adesso* e
-nel file finisce il percorso di chi ha eseguito lo script.
+Corollary: when generating code or configuration with `.Replace()`, use **single-quoted**
+strings. With double quotes, `$here` and `$env:LOCALAPPDATA` expand at generation time and
+the executing machine's path ends up inside the file.
 
-## Fine riga e codifica
+## Line endings and encoding
 
-| File | Fine riga | Codifica |
+| Files | Line endings | Encoding |
 |---|---|---|
-| `*.ps1`, `*.cmd` | CRLF | ASCII o UTF-8 **senza** BOM |
-| `*.txt` | CRLF | UTF-8 **con** BOM (Notepad) |
-| `*.md`, `.gitignore` | LF | UTF-8 |
+| `*.ps1`, `*.cmd` | CRLF | ASCII or UTF-8 **without** BOM |
+| `*.txt` | CRLF | UTF-8 **with** BOM (Notepad) |
+| `*.md`, `.gitignore`, `*.yml` | LF | UTF-8 |
 
-Nelle righe `echo` dei `.cmd` **niente accenti**: la console usa la codepage OEM e li mostra
-come caratteri strani. Scrivi "e'", "piu'", "perche'".
+Inside `.cmd` `echo` lines use no accented characters: the console runs on the OEM code page
+and renders them as garbage.
 
-## La guardia sulle istanze
+## The single-instance guard
 
-`pasta-shader.ps1` si rifiuta di partire se esiste **qualsiasi** processo `victory.exe`.
-Non è una gentilezza: due copie insieme esauriscono RAM e memoria video, il quadro diventa
-nero e il frame rate crolla. Non indebolirla, non aggiungere eccezioni "solo se è la stessa
-cartella".
+`pasta-shader.ps1` refuses to start if **any** `victory.exe` process exists. This is not
+politeness: two copies at once exhaust RAM and video memory, the picture goes black and the
+frame rate collapses. Do not weaken it and do not add "same folder only" exceptions.
 
-## Come si prova, senza giocare
+## Testing without launching anything
 
-Quattro prove che non avviano niente:
+Four checks that start no game:
 
 ```powershell
-# 1. costruzione del comando: stampa profilo, percorsi e comando, senza lanciare
+# 1. command construction: prints profile, paths and the exact command
 .\pasta-shader.ps1 -Profilo 4 -NoStart
 
-# 2. installer: scarica la release, verifica lo SHA-256, estrae, non modifica il PC
-.\INSTALLA.ps1 -Prova -Cartella 'D:\percorso\del\dump'
+# 2. installer: downloads the release, verifies the SHA-256, extracts, changes nothing
+.\INSTALLA.ps1 -Test -Folder 'D:\path\to\dump'
 
-# 3. la guardia: un finto victory.exe (una copia di ping.exe) deve farla scattare
+# 3. the guard: a fake victory.exe (a copy of ping.exe) must trip it
 Copy-Item C:\Windows\System32\ping.exe "$env:TEMP\victory.exe"
 Start-Process "$env:TEMP\victory.exe" -ArgumentList '-n','60','127.0.0.1'
-.\pasta-shader.ps1 -Profilo 1 -NoStart   # deve uscire con codice 1
+.\pasta-shader.ps1 -Profilo 1 -NoStart   # must exit 1
 
-# 4. la prova da utente sconosciuto: copia pulita dei soli file tracciati
+# 4. the stranger test: a clean copy of the tracked files only
 git archive --format=zip -o "$env:TEMP\repo.zip" HEAD
 Expand-Archive "$env:TEMP\repo.zip" "$env:TEMP\prova" -Force
 ```
 
-**Mai** `git archive | tar -x`: passando dallo standard output di PowerShell il flusso
-binario si corrompe e l'archivio esce "damaged tar archive".
+**Never** `git archive | tar -x`: piping through PowerShell's stdout corrupts the binary
+stream and the archive comes out as "damaged tar archive".
 
-## I profili
+## Profiles
 
-I profili sono per **classe di memoria video**, non per scheda: 24, 16, 12, 8 e 6 GB, più
-una voce di diagnostica. Ognuno porta i suoi tre tetti (`Budget`, `Soft`, `Room`) e la sua
-scena. Quando ne tocchi uno:
+Profiles are keyed by **video-memory class**, not by card: 24, 16, 12, 8 and 6 GB, plus a
+diagnostics entry. Each carries its own three limits (`Budget`, `Soft`, `Room`) and its own
+scene arguments. When you touch one:
 
-- **aggiorna la tabella nel README** nello stesso commit: due tabelle che divergono sono
-  peggio di nessuna tabella;
-- **non presentare come misurato ciò che non lo è.** Solo il profilo 8 GB è stato misurato
-  (4 → 21 fps su una RTX 3060 Ti); gli altri sono derivati in proporzione e la parola
-  "stima" resta nel menu e nel README finché qualcuno non li prova;
-- il pavimento dei tetti è **4.200 MB** sul profilo 8 GB: sotto, il layer rifiuta le texture
-  e il quadro diventa scuro (25.000 rifiuti contati in una run). Gli altri profili scendono
-  in proporzione, mai sotto i 2.400 MB.
+- **update the table in `README.md` in the same commit**: two tables that disagree are worse
+  than no table;
+- **never present an estimate as a measurement.** Only the 8 GB profile has been measured
+  (4 → 21 fps on an RTX 3060 Ti); the rest are derived in proportion and the word "estimate"
+  stays in the menu and the README until someone runs them;
+- the floor is **4,200 MB** on the 8 GB profile: below it the layer refuses textures and the
+  picture goes dark (25,000 refusals counted in one run). The other profiles scale down in
+  proportion and never go below 2,400 MB.
 
-## La preparazione (voce P)
+## Preparation (entries 0 and P)
 
-Due voci, di proposito: **0** (preload --all, tutte le ~82.000 pipeline, 25-60 minuti) e **P**
-(preload, solo quelle delle run precedenti, 5-25 minuti). `preload` traduce gli shader e costruisce le pipeline che le run precedenti hanno usato. È
-l'unica cosa che toglie gli stalli da 100-200 ms, e va rifatta dopo ogni cambio di driver o
-di traduttore. Non toglierla dal menu e non nascondere il tempo che ci vuole: un utente che
-la interrompe a metà deve sapere che riprende da dove era.
+Two entries, on purpose: **0** (`preload --all`, every known pipeline, ~82,000, 25-60
+minutes) and **P** (`preload`, only the pipelines earlier runs used, 5-25 minutes).
+`preload` translates the title's shaders and builds its pipelines; it is the only thing that
+removes the 100-200 ms stalls, and it must be run again after a driver or translator change.
 
-## Mappa dei file
+Keep both entries visible, and keep saying that preparing first is important, not optional:
+a first session without it stutters and looks like the launcher is broken. Never hide the
+time it takes, and always say that interrupting it keeps the work done so far.
 
-| File | Cosa ci sta dentro |
+## File map
+
+| File | Contents |
 |---|---|
-| `pasta-shader.ps1` | il launcher: configurazione, percorsi, guardia, menu, profili, avvio |
-| `PASTA.cmd` | doppio clic: chiama lo script, tiene la finestra aperta se fallisce |
-| `INSTALLA.ps1` | i sette passi dell'installazione |
-| `INSTALLA.cmd` | doppio clic sull'installer |
-| `pasta.ini.example` | le voci di configurazione, con i valori misurati |
-| `README.md` | cosa fa, i numeri, come si usa |
-| `ISTRUZIONI.txt` | la versione semplice, per chi non è tecnico |
-| `docs/diagnosi-vram.md` | perché quei quattro tetti, con i numeri dei log |
-| `docs/protocollo-misura.md` | come rifare le misure |
+| `pasta-shader.ps1` | the launcher: configuration, path resolution, guard, menu, profiles, launch |
+| `PASTA.cmd` | double-click entry: calls the script, keeps the window open on failure |
+| `INSTALLA.ps1` | the seven installation steps |
+| `INSTALLA.cmd` | double-click entry for the installer |
+| `pasta.ini.example` | configuration keys with the measured values |
+| `README.md` | English: what it does, the numbers, how to use it |
+| `ISTRUZIONI.txt` | Italian quick guide for non-technical users |
+| `AGENTS.md` | this file |
+| `docs/diagnosi-vram.md` | why those four limits, with the numbers from the logs |
+| `docs/protocollo-misura.md` | how to reproduce the measurements |
+| `.github/workflows/checks.yml` | CI: syntax on 5.1 and 7, CRLF, no binaries, no title names |
 
-## Cosa non toccare
+## Do not touch
 
-- `pasta.ini`, `pasta-ultima.txt`, `victory-data/`: roba dell'utente, è in `.gitignore`;
-- la cartella del gioco: il launcher ci scrive solo `victory.exe` e i suoi file, e solo su
-  richiesta esplicita dell'installer;
-- i file di NVIDIA e AMD già scaricati.
+- `pasta.ini`, `pasta-ultima.txt`, `victory-data/`: user state, all in `.gitignore`;
+- the game folder: the launcher writes `victory.exe` and its own files there only when the
+  installer is explicitly run;
+- NVIDIA and AMD files already downloaded.
 
-## Commit
+## Commits
 
-Prosa semplice, minuscola, che dice il perché. Niente punti esclamativi, niente linguaggio
-di vendita. Un commit, una cosa. Se una modifica cambia il comportamento, il messaggio dice
-cosa cambiava prima.
+Plain lowercase prose that says why. No exclamation marks, no sales language. One commit,
+one change. If behaviour changes, the message says what it was before.
