@@ -117,6 +117,13 @@ exist yet.
 Short versions, from the release page to the first launch:
 [English](docs/quickstart.md) · [italiano](docs/quickstart.it.md)
 
+
+**First start is guarded.** If the preparation has never completed on this machine, the
+launcher refuses to go in and says why: the picture would stay black while the title compiles
+pipelines it does not have yet. Pick `0` (or `P`), and from the next start it goes straight
+through. The marker is `pasta-preparato.txt` next to the launcher; `-SaltaPreparazione` forces
+the start anyway.
+
 The archive holds **only this launcher** (about 400 KB): no layer, no DLLs, no game files. The layer comes from its own release, fetched by the installer.
 
 **The automatic way** — `INSTALLA.cmd`, seven steps:

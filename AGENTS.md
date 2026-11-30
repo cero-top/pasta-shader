@@ -103,6 +103,14 @@ Expand-Archive "$env:TEMP\repo.zip" "$env:TEMP\prova" -Force
 **Never** `git archive | tar -x`: piping through PowerShell's stdout corrupts the binary
 stream and the archive comes out as "damaged tar archive".
 
+## The first-start guard
+
+`pasta-preparato.txt` next to the launcher is written when `preload` finishes. Without it the
+launcher exits 3 with an explanation instead of starting: on a machine where the pipelines
+have never been built the first session is a black picture and multi-second stalls, and that
+is what makes people call it broken. `-SaltaPreparazione` forces a start. Do not remove the
+guard to make a test easier: pass the flag.
+
 ## Profiles
 
 Profiles are keyed by **video-memory class**, not by card: 24, 16, 12, 8 and 6 GB, plus a

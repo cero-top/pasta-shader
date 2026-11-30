@@ -65,6 +65,9 @@ powershell -ExecutionPolicy Bypass -File .\INSTALLA.ps1 -Test
   8 GB profile is measured; the others are estimates and the menu says so.
 - **Enter** repeats the last choice.
 
+On the very first start the launcher refuses to go in until the preparation has run once:
+the picture would be black while the title compiles pipelines it does not have. Pick `0`.
+
 ## 5. In game
 
 - **press ENTER** at the loading screen — without it the game waits there forever;

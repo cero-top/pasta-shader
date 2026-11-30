@@ -20,6 +20,7 @@ param(
     [switch]$NoStart,
     [switch]$Prepara,
     [switch]$Tutto,
+    [switch]$SaltaPreparazione,
     [string]$Lingua = ''
 )
 
@@ -104,6 +105,11 @@ $S = @{
     prepKo        = @{ it = 'Preparazione non completata: puoi rilanciarla da qui.'; en = 'Preparation not completed: you can run it again from here.' }
     prepTorna     = @{ it = 'Premi Invio per tornare al menu'; en = 'Press Enter to go back to the menu' }
     firma         = @{ it = 'pasta-shader  -  fatto in Italia'; en = 'pasta-shader  -  made in Italy' }
+    maiPreparato  = @{ it = 'PRIMA VOLTA: shader e pipeline non sono ancora stati preparati.'; en = 'FIRST TIME: shaders and pipelines have not been prepared yet.' }
+    maiPrep2      = @{ it = 'Se parti adesso il quadro resta nero e il gioco si blocca per secondi:'; en = 'If you start now the picture stays black and the game stalls for seconds:' }
+    maiPrep3      = @{ it = 'sta compilando mentre gioca. Scegli 0 dal menu (o P se hai fretta).'; en = 'it is compiling while it plays. Pick 0 in the menu (or P if you are in a hurry).' }
+    maiPrepSalta  = @{ it = 'Per forzare comunque l avvio: PASTA.cmd -SaltaPreparazione'; en = 'To force the start anyway: PASTA.cmd -SaltaPreparazione' }
+    prepSegna     = @{ it = 'Preparazione registrata: dal prossimo avvio il launcher parte diretto.'; en = 'Preparation recorded: from the next start the launcher goes straight in.' }
     guardiaT      = @{ it = 'ATTENZIONE: il gioco risulta gia'' aperto (PID {0}).'; en = 'WARNING: the game is already running (PID {0}).' }
     guardia1      = @{ it = 'Due copie insieme esauriscono RAM e memoria video: il quadro diventa'; en = 'Two copies at once exhaust RAM and video memory: the picture goes' }
     guardia2      = @{ it = 'nero e gli fps crollano.  Chiudi il gioco dal suo menu, poi rilancia.'; en = 'black and the frame rate collapses. Close the game, then run this again.' }
@@ -251,7 +257,11 @@ function Prepara([bool]$tutto) {
     if ($streamline) { $env:VICTORY_STREAMLINE_DIR = $streamline }
     $code = RunWithHeartbeat $vic $argList (T 'prepTitolo')
     Write-Host ''
-    if ($code -eq 0) { Write-Host ('  ' + (T 'prepFatto')) -ForegroundColor Green }
+    if ($code -eq 0) {
+        Write-Host ('  ' + (T 'prepFatto')) -ForegroundColor Green
+        Set-Content -Path (Join-Path $here 'pasta-preparato.txt') -Value (Get-Date -Format 'yyyy-MM-dd HH:mm') -Encoding ASCII
+        Write-Host ('  ' + (T 'prepSegna')) -ForegroundColor Green
+    }
     else { Write-Host ('  ' + (T 'prepKo')) -ForegroundColor Yellow }
     Write-Host ''
     Read-Host ('  ' + (T 'prepTorna'))
@@ -311,6 +321,20 @@ if ($NoStart) {
     Write-Host ((T 'comando') + ': "' + $vic + '" ' + ($argomenti -join ' '))
     Write-Host ''
     exit 0
+}
+
+# ---------------- first time: refuse a silent black start ----------------
+$marcatore = Join-Path $here 'pasta-preparato.txt'
+if (-not (Test-Path $marcatore) -and -not $SaltaPreparazione) {
+    Clear-Host
+    Write-Host ''
+    Write-Host ('  ' + (T 'maiPreparato')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'maiPrep2')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'maiPrep3')) -ForegroundColor Yellow
+    Write-Host ''
+    Write-Host ('  ' + (T 'maiPrepSalta')) -ForegroundColor DarkGray
+    Write-Host ''
+    exit 3
 }
 
 # ---------------- launch ----------------
