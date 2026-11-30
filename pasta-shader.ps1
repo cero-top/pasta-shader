@@ -105,6 +105,9 @@ $S = @{
     prepKo        = @{ it = 'Preparazione non completata: puoi rilanciarla da qui.'; en = 'Preparation not completed: you can run it again from here.' }
     prepTorna     = @{ it = 'Premi Invio per tornare al menu'; en = 'Press Enter to go back to the menu' }
     firma         = @{ it = 'pasta-shader  -  fatto in Italia'; en = 'pasta-shader  -  made in Italy' }
+    rileva        = @{ it = 'rilevato'; en = 'detected' }
+    rilevaCons    = @{ it = 'profilo consigliato'; en = 'suggested profile' }
+    rilevaNo      = @{ it = 'scheda non riconosciuta: uso il 4 (8 GB, l unico misurato)'; en = 'card not recognised: using 4 (8 GB, the only one measured)' }
     primo1        = @{ it = 'PRIMA ESECUZIONE: il gioco non parte senza questa fase.'; en = 'FIRST RUN: the game does not start without this step.' }
     primo2        = @{ it = 'Le pipeline vanno compilate adesso. Senza, il quadro resta nero e il gioco'; en = 'The pipelines are compiled now. Without them the picture stays black and the' }
     primo3        = @{ it = 'si ferma per secondi ogni volta che incontra un effetto nuovo.'; en = 'game stalls for seconds every time it meets a new effect.' }
@@ -382,6 +385,47 @@ function Collegamento {
 }
 if ($Prepara) { Prepara $Tutto; exit 0 }
 
+# ---------------- what this machine has ----------------
+function RilevaSistema {
+    # The profile is chosen by video memory, so read it rather than ask. WMI's AdapterRAM
+    # saturates at 4 GB on most drivers, so the 64-bit size is taken from the display
+    # class registry key when the WMI number looks small.
+    $gpu = ''
+    $vram = [int64]0
+    $ram = [int64]0
+    try {
+        $schede = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match 'NVIDIA|GeForce|AMD|Radeon|Arc|Intel' })
+        $v = $schede | Sort-Object { $_.AdapterRAM } -Descending | Select-Object -First 1
+        if ($v) {
+            $gpu = $v.Name
+            $vram = [int64]$v.AdapterRAM
+            if ($vram -lt 6GB) {
+                $reg = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}'
+                foreach ($k in @(Get-ChildItem $reg -ErrorAction SilentlyContinue)) {
+                    $q = Get-ItemProperty -Path $k.PSPath -Name 'HardwareInformation.qwMemorySize' -ErrorAction SilentlyContinue
+                    if ($q) {
+                        $val = [int64]$q.'HardwareInformation.qwMemorySize'
+                        if ($val -gt $vram) { $vram = $val }
+                    }
+                }
+            }
+        }
+        $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue
+        if ($cs) { $ram = [int64]$cs.TotalPhysicalMemory }
+    } catch { }
+
+    $mb = [int]([math]::Round($vram / 1MB))
+    $gb = [int]([math]::Round($ram / 1GB))
+    $profilo = '5'
+    if ($mb -ge 20000) { $profilo = '1' }
+    elseif ($mb -ge 14000) { $profilo = '2' }
+    elseif ($mb -ge 10000) { $profilo = '3' }
+    elseif ($mb -ge 7000) { $profilo = '4' }
+    return @{ Gpu = $gpu; VramMb = $mb; RamGb = $gb; Profilo = $profilo }
+}
+
+$hw = RilevaSistema
 # ---------------- first run: the pipelines before the menu ----------------
 $pronto = (Test-Path (Join-Path $here 'pasta-preparato.txt')) -or ((Stato 'pipeline') -ne '')
 if (-not $pronto -and -not $SaltaPreparazione -and -not $NoStart) {
@@ -407,9 +451,10 @@ $scelta = $Profilo
 while ($true) {
     if (-not $scelta) {
         MostraMenu
+        if ($hw.Gpu) { Write-Host ('  ' + (T 'rileva') + ': ' + $hw.Gpu + ', ' + $hw.VramMb + ' MB, RAM ' + $hw.RamGb + ' GB  ->  ' + (T 'rilevaCons') + ' ' + $hw.Profilo) -ForegroundColor Cyan } else { Write-Host ('  ' + (T 'rilevaNo')) -ForegroundColor DarkYellow }
         if (-not $prec) { Write-Host ('  ' + (T 'presetNota')) -ForegroundColor Cyan; Write-Host ('  ' + (T 'presetNota2')) -ForegroundColor DarkGray; Write-Host '' }
         $r = Read-Host ('   ' + (T 'scelta'))
-        if ([string]::IsNullOrWhiteSpace($r)) { if ($prec) { $r = $prec } else { $r = '4' } }
+        if ([string]::IsNullOrWhiteSpace($r)) { if ($prec) { $r = $prec } else { $r = $hw.Profilo } }
         $scelta = $r.Trim().ToUpper()
     }
     if ($scelta -eq '0') { Prepara $true; $scelta = ''; continue }
