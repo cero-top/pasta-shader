@@ -109,3 +109,6 @@ jobs:
             exit 1
           }
           Write-Host 'ok: it stopped and said what was missing'
+          # The launcher's exit code 1 stays in $LASTEXITCODE; a pwsh step ends with it, so
+          # the step would fail although every assertion above passed.
+          exit 0
