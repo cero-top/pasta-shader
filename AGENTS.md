@@ -141,6 +141,8 @@ time it takes, and always say that interrupting it keeps the work done so far.
 | `README.md` | English: what it does, the numbers, how to use it |
 | `ISTRUZIONI.txt` | Italian quick guide for non-technical users |
 | `AGENTS.md` | this file |
+| `docs/quickstart.md` | English quickstart: release page to first launch |
+| `docs/quickstart.it.md` | the same in Italian |
 | `docs/diagnosi-vram.md` | why those four limits, with the numbers from the logs |
 | `docs/protocollo-misura.md` | how to reproduce the measurements |
 | `.github/workflows/checks.yml` | CI: syntax on 5.1 and 7, CRLF, no binaries, no title names |

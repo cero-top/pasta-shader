@@ -78,7 +78,8 @@ jobs:
         run: |
           foreach ($f in 'PASTA.cmd', 'pasta-shader.ps1', 'INSTALLA.cmd', 'INSTALLA.ps1',
                          'README.md', 'LICENSE', 'AGENTS.md', 'pasta.ini.example',
-                         'ISTRUZIONI.txt', 'docs/diagnosi-vram.md', 'docs/protocollo-misura.md') {
+                         'ISTRUZIONI.txt', 'docs/quickstart.md', 'docs/quickstart.it.md',
+                         'docs/diagnosi-vram.md', 'docs/protocollo-misura.md') {
             if (-not (Test-Path $f)) {
               Write-Host "::error::missing $f"
               exit 1

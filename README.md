@@ -114,6 +114,9 @@ exist yet.
 
 ## Install
 
+Short versions, from the release page to the first launch:
+[English](docs/quickstart.md) · [italiano](docs/quickstart.it.md)
+
 **The automatic way** — `INSTALLA.cmd`, seven steps:
 
 1. finds the game folder (or asks for it);
