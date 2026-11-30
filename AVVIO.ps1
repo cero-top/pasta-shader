@@ -76,7 +76,7 @@ $fidelityfx = Primo @(
     (Join-Path $here 'amd-sdk\FidelityFX\bin'),
     (Join-Path $here 'fidelityfx')
 )
-$home = Primo @(
+$dati = Primo @(
     $conf.VictoryHome,
     (Join-Path $here 'victory-data'),
     'F:\Broadside14 Data'
@@ -171,7 +171,7 @@ $comune = @(
     '--set', 'VICTORY_STORE_BESIDE=1', '--set', 'VICTORY_FAULT_UNLOCKED=1', '--set', 'VICTORY_GUARD_HOT=50'
 )
 
-if ($home)       { $env:VICTORY_HOME           = $home }
+if ($dati)       { $env:VICTORY_HOME           = $dati }
 if ($streamline) { $env:VICTORY_STREAMLINE_DIR = $streamline }
 if ($fidelityfx) { $env:VICTORY_FIDELITYFX_DIR = $fidelityfx }
 if ($conf.Autopilot -eq '1') { $env:VICTORY_AUTOPILOT = '1' }
@@ -183,7 +183,7 @@ if ($NoStart) {
     Write-Host "Profilo: $($p.Nome)"
     Write-Host "Gioco:   $gioco"
     Write-Host "Layer:   $vic"
-    Write-Host "Dati:    $home"
+    Write-Host "Dati:    $dati"
     Write-Host ''
     Write-Host ("Comando: `"$vic`" " + ($argomenti -join ' '))
     Write-Host ''
@@ -208,7 +208,7 @@ $codice = $LASTEXITCODE
 if ($codice -ne 0) {
     Write-Host ''
     Write-Host "  Il gioco e' uscito con codice $codice."
-    if ($home) { Write-Host "  Log: $(Join-Path $home 'logs')" }
+    if ($dati) { Write-Host "  Log: $(Join-Path $dati 'logs')" }
     Write-Host ''
 }
 exit $codice
