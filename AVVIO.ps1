@@ -157,10 +157,10 @@ if (-not $NoStart) { Set-Content -Path $ultimaFile -Value $Profilo -Encoding ASC
 
 # ---------------- switch comuni ----------------
 $comune = @(
-    '--fps', $conf.Fps, '--no-framegen-ready', '--no-ray-reconstruction'
-    '--set', 'VICTORY_TEXTURE_BUDGET_MB=' + $conf.TextureBudget
-    '--set', 'VICTORY_TEXTURE_SOFT_MB=' + $conf.TextureSoft
-    '--set', 'VICTORY_TEXTURE_ROOM_PERCENT=' + $conf.RoomPercent
+    '--fps', ($conf.Fps), '--no-framegen-ready', '--no-ray-reconstruction'
+    '--set', ('VICTORY_TEXTURE_BUDGET_MB=' + $conf.TextureBudget)
+    '--set', ('VICTORY_TEXTURE_SOFT_MB=' + $conf.TextureSoft)
+    '--set', ('VICTORY_TEXTURE_ROOM_PERCENT=' + $conf.RoomPercent)
     '--set', 'VICTORY_TEXTURE_KEEP=0'
     # cio' che su 8 GB occupa memoria video senza dare nulla
     '--set', 'VICTORY_FRAMEGEN=0', '--set', 'VICTORY_MFG_UNLOCKER=0'
