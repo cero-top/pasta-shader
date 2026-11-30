@@ -1,210 +1,201 @@
 # pasta-shader
 
-> A menu launcher for VIctory-family layers (Broadside-RT, foxhound) on an **8 GB** GPU:
-> the four memory caps that took one machine from 4 fps to 21, a guard against two
-> instances, and a one-command installer. No game files, no NVIDIA or AMD DLLs.
-> The menu and the documentation are in Italian.
+[![checks](https://github.com/cero-top/pasta-shader/actions/workflows/checks.yml/badge.svg)](https://github.com/cero-top/pasta-shader/actions/workflows/checks.yml)
 
-Un **launcher con menu** per far girare i layer della famiglia VIctory (Broadside-RT,
-foxhound) su una scheda da **8 GB di memoria video**.
+**A menu launcher for VIctory-family layers (Broadside-RT, foxhound) on 6 to 24 GB GPUs.**
+Profiles by video memory, a guard against two instances, and a one-command installer.
 
-Nato da una giornata di misure su una RTX 3060 Ti: quattro tetti di memoria e un profilo a
-bassa risoluzione portano questa famiglia di layer da **4 fps a 21 fps** nella stessa zona,
-e tolgono i crolli a 4 fps. Questo launcher mette insieme quelle impostazioni, un menu e le
-protezioni che servono davvero.
+*Made in Italy, by an Italian.* The UI speaks English and Italian; the launcher picks the
+language from Windows and `pasta.ini` can force it (`Lingua = it` or `en`).
 
-> **Non contiene file di gioco.** Nessun eseguibile del titolo, nessun asset, nessun dump:
-> serve la tua copia, ottenuta legalmente. Non è affiliato né approvato da alcun publisher,
-> da NVIDIA o da AMD.
+> **No game files are included**: no executable, no assets, no dump. Bring your own legally
+> obtained copy. Not affiliated with or endorsed by any publisher, NVIDIA or AMD.
 
-## Cosa fa, e cosa gli altri launcher non fanno
+## The problem this solves
 
-| | |
-|---|---|
-| **Una sola istanza** | se il gioco è già aperto si rifiuta di partire e te lo dice. Due copie insieme esauriscono RAM e memoria video: quadro nero, 4 fps, sessioni perse |
-| **Menu con profili** | 720p/Quality, 540p/Performance, 360p/Ultra, diagnostica — senza righe di comando |
-| **Ricorda la scelta** | Invio ripete l'ultimo profilo |
-| **Tetti di memoria** | i quattro `--set` che rendono giocabile una scheda da 8 GB |
-| **Spegne lo spreco** | frame generation, mod di terzi, ray reconstruction, HDR e ray tracing: su 8 GB occupano memoria video senza dare nulla |
-| **Configurazione fuori dal codice** | `pasta.ini`, con percorsi e tetti; nessun percorso cucito dentro lo script |
-| **Percorsi cercati da solo** | `victory.exe`, la cartella del gioco, le DLL NVIDIA e AMD accanto al launcher |
+On an 8 GB card, this family of layers ends up **over the card's budget**: Windows then
+moves part of the video memory into system RAM, every texture access crosses PCIe, and the
+frame rate collapses. Measured before any of this existed, on an RTX 3060 Ti:
 
-## Le misure che lo giustificano
+```
+card      8,962 MB in use against a 7,063 MB budget
+spilled   9,792 MB into system RAM
+result    4 fps, 224 ms a frame, "no room, new textures wait" on nearly every line
+```
 
-Su RTX 3060 Ti 8 GB, Windows 11, driver 621.40, layer Broadside-RT (`3c6961e`):
+The fix is four memory limits plus turning off everything that costs video memory and gives
+nothing back on a card of this size. After:
 
-| | prima | dopo |
+| | before | after |
 |---|---|---|
-| frame rate nel mondo | 4 fps | **21 fps** |
+| frame rate in the world | 4 fps | **21 fps** |
 | frame time | 224 ms | **47 ms** |
-| scheda | 8.962 MB su 7.063 → **sopra** | al budget |
-| memoria video riversata in RAM | 9.792 MB | ~8.000 MB |
-| texture rifiutate | migliaia | 0 |
+| card | 8,962 MB of 7,063 (over) | 6,850 MB of 7,168 |
+| video memory spilled into RAM | 9,792 MB | ~8,000 MB |
 
-E con il preset di sottomissione di foxhound v0.8.2 (già nel codice del layer, qui acceso):
-**26-31 fps** nelle zone leggere, con il cap di 30 toccato.
+The technical write-up, with the numbers taken from the logs, is in
+[docs/diagnosi-vram.md](docs/diagnosi-vram.md).
 
-Cosa **non** risolve: nelle zone molto affollate (≈10.000 draw) la GPU diventa il collo di
-bottiglia e si scende a 9-15 fps. Lì l'unica leva è la risoluzione (profilo 2) o l'hardware.
+## The menu
 
-Il perché tecnico, con i numeri estratti dai log: [docs/diagnosi-vram.md](docs/diagnosi-vram.md).
-Il protocollo per rifare le misure: [docs/protocollo-misura.md](docs/protocollo-misura.md).
-
-## Come si usa
-
-1. metti il launcher **nella cartella del gioco** (quella dell'eseguibile del titolo), con
-   `victory.exe` e le cartelle `nvidia-sdk\` e `amd-sdk\` accanto — oppure indica i percorsi
-   in `pasta.ini`;
-2. doppio clic su **`PASTA.cmd`**;
-3. scegli il profilo (Invio = l'ultimo usato);
-4. alla schermata di caricamento **premi Invio**;
-5. in gioco: **F1** menu, **F2** cosa limita gli fps, **F3** statistiche.
-
-Prima di giocare chiudi browser, Discord e OBS: su 8 GB è la differenza fra 20 fps e 4.
-
-## Configurazione
-
-Copia `pasta.ini.example` in `pasta.ini` e sistema quello che ti serve. Le voci:
-
-| Voce | Significato | Default |
-|---|---|---|
-| `Victory` | percorso di `victory.exe` | accanto al launcher |
-| `Gioco` | percorso dell'eseguibile del titolo | accanto al launcher |
-| `VictoryHome` | dati, log e cache del layer | `victory-data\` accanto |
-| `Streamline` | DLL NVIDIA (DLSS) | `nvidia-sdk\Streamline\bin\x64` |
-| `FidelityFx` | DLL AMD (FSR 3) | `amd-sdk\FidelityFX\bin` |
-| `TextureBudget` | MB di texture sulla scheda | `4200` |
-| `TextureSoft` | MB di copie in RAM | `2000` |
-| `RoomPercent` | margine sotto il budget | `78` |
-| `Fps` | cap del frame rate | `30` |
-| `Autopilot` | preme Invio da solo sulle schermate | `1` |
-| `Profilo` | profilo iniziale | `1` |
-
-Prova senza lanciare niente:
-
-```
-PASTA.cmd -Profilo 2 -NoStart
-```
-
-Stampa il profilo e il comando esatto che userebbe.
-
-## Cosa serve
-
-- Windows 10/11 a 64 bit, 32 GB di RAM (il minimo: il titolo da solo ne usa 22-26);
-- una scheda con **8 GB** di memoria video (provato su RTX 3060 Ti; su 4 GB i tetti vanno
-  abbassati, vedi `docs/diagnosi-vram.md`);
-- **il layer**: [Broadside-RT](https://github.com/Kemerd/Broadside-RT) compilato, oppure i
-  suoi binari di release. Questo repository **non** li include: sono GPL-3.0 e si prendono
-  da lì;
-- le DLL di NVIDIA (`victory.exe get-dlss --ray-reconstruction`) e, se vuoi la frame
-  generation FSR 3, quelle di AMD (`victory.exe get-fsr`). Non possono stare in un
-  repository: le licenze non lo permettono;
-- la **tua copia** del titolo.
-
-## Il menu
-
-Un profilo per classe di memoria video. Il launcher chiede **quanta VRAM hai**, non che
-scheda: i tetti di memoria e la risoluzione interna seguono.
+A profile per **memory class**, not per card:
 
 ```
 ==============================================================
     pasta-shader  -  launcher
 ==============================================================
 
-    Scegli in base alla memoria video della tua scheda:
+    Pick by your card's video memory:
 
-    1   24 GB   1440p + DLSS Quality              (stima)
-    2   16 GB   1440p + DLSS Balanced             (stima)
-    3   12 GB   1440p + DLSS Performance          (stima)
-    4    8 GB   720p + DLSS Quality            <= misurato
-    5    6 GB   540p + DLSS Performance           (stima)
-    6      -     Diagnostica (720p + F2/F3)
+    1   24 GB   1440p + DLSS Quality          (estimate)
+    2   16 GB   1440p + DLSS Balanced         (estimate)
+    3   12 GB   1440p + DLSS Performance      (estimate)
+    4    8 GB   720p + DLSS Quality           <= measured
+    5    6 GB   540p + DLSS Performance       (estimate)
+    6      -     Diagnostics (720p + F2/F3)
 
-   P   Prepara shader e pipeline (5-25 minuti, una volta)
+   P   Prepare shaders and pipelines (5-25 minutes, once)
 
-   Invio = ultima scelta usata [4]
+   Enter = last choice used [4]
+
+   pasta-shader  -  made in Italy
 ```
 
-| Profilo | Texture sulla scheda | Copie in RAM | Linea del budget | Scena |
+| Profile | Textures on card | Host copies in RAM | Budget line | Scene |
 |---|---|---|---|---|
-| 1 · 24 GB | 14.000 MB | 6.000 MB | 88 % | 1440p, DLSS Quality |
-| 2 · 16 GB | 9.000 MB | 4.000 MB | 86 % | 1440p, DLSS Balanced |
-| 3 · 12 GB | 6.500 MB | 3.000 MB | 84 % | 1440p, DLSS Performance |
-| **4 · 8 GB** | **4.200 MB** | **2.000 MB** | **78 %** | **720p, DLSS Quality** |
-| 5 · 6 GB | 2.400 MB | 1.200 MB | 70 % | 540p, DLSS Performance |
-| 6 · diagnostica | come l'8 GB | come l'8 GB | 78 % | 720p + F2, F3, tempi per stadio |
+| 1 · 24 GB | 14,000 MB | 6,000 MB | 88 % | 1440p, DLSS Quality |
+| 2 · 16 GB | 9,000 MB | 4,000 MB | 86 % | 1440p, DLSS Balanced |
+| 3 · 12 GB | 6,500 MB | 3,000 MB | 84 % | 1440p, DLSS Performance |
+| **4 · 8 GB** | **4,200 MB** | **2,000 MB** | **78 %** | **720p, DLSS Quality** |
+| 5 · 6 GB | 2,400 MB | 1,200 MB | 70 % | 540p, DLSS Performance |
+| 6 · diagnostics | as 8 GB | as 8 GB | 78 % | 720p + F2, F3, stage times |
 
-**Onestà sui numeri**: il profilo **8 GB è quello misurato** (4 → 21 fps su una RTX 3060 Ti,
-vedi sotto). Gli altri sono derivati in proporzione — le stesse quote sul budget, la stessa
-struttura — e **non sono stati provati**: prendili come punto di partenza da correggere, non
-come numeri verificati. Se hai una 12 GB e scopri i valori giusti, mandali.
+**About the numbers**: the **8 GB profile is the measured one** (4 → 21 fps on an RTX 3060
+Ti, Windows 11, driver 621.40, layer `3c6961e`). The others are derived in proportion — the
+same shares of the budget, the same structure — and **have not been tried**. They are marked
+as estimates in the menu and here. If you run a 12 GB card and find the right values, send
+them.
 
-Ogni profilo, oltre ai tetti, spegne quello che su una scheda normale costa memoria video
-senza dare niente: frame generation, MFG Unlocker, Ray Reconstruction, HDR10, ray tracing.
+Every profile also turns off what costs video memory and earns nothing here: frame
+generation, the third-party MFG unlocker, DLSS Ray Reconstruction, HDR10 and ray tracing.
 
-## Preparazione: shader e pipeline (voce P)
+## `0` and `P` — prepare shaders and pipelines
 
-Serve a togliere gli scatti, e vale la pena capire perché.
+The title does not ship compiled for your card: the layer translates its programs while you
+play. The first time it meets a new effect it stops to compile it, and you see 100-200 ms
+stalls. Two entries compile them up front:
 
-Il titolo non arriva con i programmi già compilati per la tua scheda: il layer li traduce
-mentre giochi. La prima volta che il gioco incontra un effetto nuovo — un'arma, un'ombra,
-una zona — si ferma a compilarlo, e si vedono blocchi da 100-200 ms. La voce **P** li
-compila tutti prima:
+- **`0` — everything**: every shader and every pipeline the layer knows (about 82,000). 25 to
+  60 minutes. The surest way never to see a pipeline stall, and the longest.
+- **`P` — the short one**: the shaders and the pipelines earlier runs already used. 5 to 25
+  minutes, and enough to play.
 
-| Parte | Cosa fa | Tempo |
+| Part | What | Time |
 |---|---|---|
-| 1 | traduce gli shader del gioco (circa 26.900) | 1-2 minuti |
-| 2 | costruisce le pipeline che le run precedenti hanno usato | da pochi minuti a 25 |
+| 1 | translate the game's shaders (about 26,900) | 1-2 minutes |
+| 2 | build the pipelines earlier runs used | a few minutes, up to 25 |
 
-Va rifatta **dopo un aggiornamento del driver NVIDIA** (le pipeline del driver cambiano) e
-**dopo la prima mezz'ora di gioco**, per fissare le pipeline nuove che il gioco ha creato.
-Si può interrompere con CTRL+C: riprende da dove era rimasto.
+Run it again **after an NVIDIA driver update** and **after the first half hour of play** (to
+keep the pipelines the game created). It can be interrupted with CTRL+C and resumes where it
+was. The launcher offers it by itself on a machine where the layer's data folder does not
+exist yet.
 
-Il launcher la propone da solo quando la cartella dei dati del layer non esiste ancora, cioè
-al primo avvio su quella macchina. `-Prepara` la esegue senza passare dal menu, e
-`-Prepara -NoStart` stampa solo il comando.
-## v1.0 — cosa è stato misurato
+## Protections
 
-Tutto su una macchina: Windows 11 24H2, Ryzen 5 5600X, 32 GB, **RTX 3060 Ti 8 GB**,
-driver 621.40, layer Broadside-RT `3c6961e`.
-
-| Cosa | Prima | Dopo |
-|---|---|---|
-| frame rate nel mondo | 4 fps | 21 fps |
-| frame time | 224 ms | 47 ms |
-| scheda | 8.962 MB su 7.063 (sopra) | 6.850 MB su 7.168 |
-| memoria video riversata in RAM | 9.792 MB | ~8.000 MB |
-| istanze fantasma del gioco | 10 insieme | 0 (la guardia) |
-| pipeline da creare giocando | ~2.300 per sessione | 0 (82.804 precompilate) |
-
-Con il preset di sottomissione di foxhound v0.8.2 acceso: **26-31 fps** nelle zone leggere,
-col cap di 30 toccato.
-
-## Test
-
-Otto casi, tutti eseguiti sulla build pubblicata (`PASTA.cmd -Profilo N -NoStart`):
-
-| Test | Esito |
+| | |
 |---|---|
-| i quattro profili costruiscono un comando valido, con i tetti attaccati al nome | PASS |
-| profilo 2 = 540p + DLSS Performance | PASS |
-| profilo 4 accende advisor e stage times | PASS |
-| la guardia blocca la seconda istanza (exit 1, con il perché) | PASS |
-| senza la cartella del gioco, il messaggio dice cosa manca | PASS |
+| **One instance only** | if any `victory.exe` is running it refuses to start and says why. Two copies at once exhaust RAM and video memory: black picture, 4 fps. This was the single biggest cause of "it runs at 4 fps" found while building this |
+| **File checks** | a missing `victory.exe` or game executable is reported with the command that fixes it, instead of failing silently |
+| **Remembers the choice** | Enter repeats the last profile |
+| **Paths found by itself** | `victory.exe`, the game folder, NVIDIA's and AMD's DLLs next to the launcher; otherwise `pasta.ini` |
 
-Il test a vuoto ha trovato due bug veri prima di arrivare a te: `$home` è di sola lettura in
-Windows PowerShell, e `--set NOME=` concatenato senza parentesi produceva `--set NOME= 4200`,
-cioè uno switch vuoto e un argomento vagante — i tetti non venivano applicati.
+## Install
 
-## Crediti e licenza
+**The automatic way** — `INSTALLA.cmd`, seven steps:
 
-GPL-3.0-or-later, come il layer da cui dipende (vedi [LICENSE](LICENSE)).
+1. finds the game folder (or asks for it);
+2. reads the **latest** Broadside-RT release and downloads it;
+3. **verifies the SHA-256** against the digest GitHub publishes;
+4. puts `victory.exe` next to the game;
+5. fetches NVIDIA's DLSS files from NVIDIA;
+6. precompiles shaders and pipelines;
+7. creates a desktop shortcut.
 
-Il layer è di [Kemerd/Broadside-RT](https://github.com/Kemerd/Broadside-RT) e, a monte,
-[readmet3xt-lab/foxhound](https://github.com/readmet3xt-lab/foxhound),
-[Marvisak/VIctory](https://github.com/Marvisak/VIctory) e i fork che la loro documentazione
-nomina. Il preset di sottomissione (`SUBMIT_SPLIT`, `ASK_FIRST`, `OFF_LINE`, `STORE_BESIDE`,
-`FAULT_UNLOCKED`, `GUARD_HOT`) viene dal loro v0.8.2 (commit `56a3241`), che lo aggiunge al
-preset predefinito; il codice era già nel layer.
+`INSTALLA.cmd -Prova` does all of it **without changing anything**: it downloads, verifies,
+extracts and prints what it would do. `-SenzaPreload` skips step 6, `-Avvia` launches at the
+end.
 
-Qui c'è solo il launcher, la configurazione e le misure.
+**By hand**: put `victory.exe` and the `nvidia-sdk\` folder next to the game, run
+`PASTA.cmd`, choose your memory class, and press Enter at the loading screen.
+
+## Requirements
+
+- Windows 10 or 11, x64, **32 GB of RAM** (the title uses 22-26 on its own), an SSD;
+- a GPU with **6 GB or more** of video memory (8 GB measured; the others are estimates);
+- the layer: [Kemerd/Broadside-RT](https://github.com/Kemerd/Broadside-RT), fetched by the
+  installer or built by you;
+- **your own copy** of the title.
+
+NVIDIA's DLSS files are downloaded from NVIDIA at the first start: their licence does not
+allow shipping them. AMD's FidelityFX DLLs only if you want FSR 3 frame generation.
+
+## Configuration
+
+Copy `pasta.ini.example` to `pasta.ini`. All keys are optional.
+
+| Key | Meaning | Default |
+|---|---|---|
+| `Victory` | path to `victory.exe` | next to the launcher |
+| `Gioco` | path to the game executable | next to the launcher |
+| `VictoryHome` | layer data, logs and cache | `victory-data\` next to the launcher |
+| `Streamline` | NVIDIA DLSS DLLs | `nvidia-sdk\Streamline\bin\x64` |
+| `FidelityFx` | AMD FSR 3 DLLs | `amd-sdk\FidelityFX\bin` |
+| `Fps` | frame cap | `30` |
+| `Autopilot` | press Enter by itself on waiting screens | `1` |
+| `Profilo` | starting profile | `4` |
+| `Lingua` | `it` or `en`; empty follows Windows | — |
+
+Dry runs, no launch:
+
+```
+PASTA.cmd -Profilo 2 -NoStart       # print profile, paths and the exact command
+PASTA.cmd -Prepara -NoStart         # print the preload command
+PASTA.cmd -Lingua en -NoStart       # same, in English
+```
+
+## Tests
+
+Nine cases, all run against the published build:
+
+| Test | Result |
+|---|---|
+| the six profiles carry their own limits (14,000 / 9,000 / 6,500 / 4,200 / 2,400 / 4,200 MB) and build a valid command | PASS |
+| `P` builds the right `preload --jobs N` command | PASS |
+| the guard stops a second instance (exit 1, with the reason) | PASS |
+| the installer verifies the release SHA-256 and changes nothing with `-Prova` | PASS |
+| a clean copy with nothing next to it stops and says what is missing | PASS |
+
+The dry run found two real bugs before they reached anyone: `$home` is read-only in Windows
+PowerShell 5.1, and `--set NAME=` concatenated without parentheses produced `--set NAME= 4200`
+— an empty switch and a stray argument, so **the limits were never applied and nothing said
+so**.
+
+## Credits and licence
+
+GPL-3.0-or-later; see [LICENSE](LICENSE).
+
+The layer is [Kemerd/Broadside-RT](https://github.com/Kemerd/Broadside-RT) and, upstream,
+[readmet3xt-lab/foxhound](https://github.com/readmet3xt-lab/foxhound) and
+[Marvisak/VIctory](https://github.com/Marvisak/VIctory). The submission preset
+(`SUBMIT_SPLIT`, `ASK_FIRST`, `OFF_LINE`, `STORE_BESIDE`, `FAULT_UNLOCKED`, `GUARD_HOT`) comes
+from foxhound v0.8.2 (commit `56a3241`), which added it to its defaults — the code was already
+in the layer.
+
+Here there is only the launcher, the configuration and the measurements.
+
+---
+
+*Italiano*: il menu e il launcher parlano anche italiano (lo scelgono da Windows). Le
+istruzioni rapide per chi non è tecnico sono in [ISTRUZIONI.txt](ISTRUZIONI.txt), il manuale
+completo in `MANUALE.txt` del pacchetto, e le regole per chi modifica il codice in
+[AGENTS.md](AGENTS.md) — in italiano, come il resto della documentazione interna.

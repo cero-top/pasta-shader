@@ -1,0 +1,103 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: parse every PowerShell script (PowerShell 7)
+        shell: pwsh
+        run: |
+          $fail = $false
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $err = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$err)
+            if ($err) {
+              $fail = $true
+              Write-Host "::error file=$($_.FullName)::$($err[0].Message)"
+            }
+          }
+          if ($fail) { exit 1 }
+
+      - name: parse every PowerShell script (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $fail = $false
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $err = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$err)
+            if ($err) {
+              $fail = $true
+              Write-Host "::error file=$($_.FullName)::$($err[0].Message)"
+            }
+          }
+          if ($fail) { exit 1 }
+
+      - name: .cmd files are CRLF
+        shell: pwsh
+        run: |
+          $fail = $false
+          Get-ChildItem -Recurse -Filter *.cmd | ForEach-Object {
+            $text = [System.IO.File]::ReadAllText($_.FullName)
+            if ($text -notmatch "`r`n") {
+              $fail = $true
+              Write-Host "::error file=$($_.FullName)::not CRLF"
+            }
+          }
+          if ($fail) { exit 1 }
+
+      - name: nothing binary or redistributable is tracked
+        shell: pwsh
+        run: |
+          $bad = git ls-files | Where-Object {
+            $_ -match '\.(exe|dll|dmp|log|bin|zip)$' -or $_ -match '^(nvidia-sdk|amd-sdk|fidelityfx|victory-data)/'
+          }
+          if ($bad) {
+            $bad | ForEach-Object { Write-Host "::error::tracked file: $_" }
+            exit 1
+          }
+
+      - name: no title names anywhere
+        shell: pwsh
+        run: |
+          $names = 'GTA', 'Grand Theft', 'Rockstar', 'Leonida', 'Vice City'
+          $hits = Get-ChildItem -Recurse -Include *.md, *.txt, *.ps1, *.cmd, *.example |
+                  Select-String -Pattern ($names -join '|')
+          if ($hits) {
+            $hits | ForEach-Object { Write-Host "::error file=$($_.Path),line=$($_.LineNumber)::title name" }
+            exit 1
+          }
+
+      - name: required files are there
+        shell: pwsh
+        run: |
+          foreach ($f in 'PASTA.cmd', 'pasta-shader.ps1', 'INSTALLA.cmd', 'INSTALLA.ps1',
+                         'README.md', 'LICENSE', 'AGENTS.md', 'pasta.ini.example',
+                         'ISTRUZIONI.txt', 'docs/diagnosi-vram.md', 'docs/protocollo-misura.md') {
+            if (-not (Test-Path $f)) {
+              Write-Host "::error::missing $f"
+              exit 1
+            }
+          }
+
+      - name: the launcher stops when the game executable is missing
+        shell: pwsh
+        run: |
+          # In una cartella senza il gioco lancia l'errore giusto, con codice 1.
+          # Non serve nessun file del gioco: e' proprio il caso "non c'e' niente".
+          $out = & powershell -NoProfile -ExecutionPolicy Bypass -File .\pasta-shader.ps1 -Profilo 4 -NoStart 2>&1
+          if ($LASTEXITCODE -ne 1) {
+            Write-Host "::error::expected exit code 1 from the launcher with no game next to it"
+            $out | Select-Object -First 5 | ForEach-Object { Write-Host $_ }
+            exit 1
+          }
+          $joined = ($out | Out-String)
+          if ($joined -notmatch 'missing|MANCA') {
+            Write-Host "::error::the launcher stopped but did not say what is missing"
+            exit 1
+          }

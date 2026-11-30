@@ -117,7 +117,8 @@ scena. Quando ne tocchi uno:
 
 ## La preparazione (voce P)
 
-`preload` traduce gli shader e costruisce le pipeline che le run precedenti hanno usato. È
+Due voci, di proposito: **0** (preload --all, tutte le ~82.000 pipeline, 25-60 minuti) e **P**
+(preload, solo quelle delle run precedenti, 5-25 minuti). `preload` traduce gli shader e costruisce le pipeline che le run precedenti hanno usato. È
 l'unica cosa che toglie gli stalli da 100-200 ms, e va rifatta dopo ogni cambio di driver o
 di traduttore. Non toglierla dal menu e non nascondere il tempo che ci vuole: un utente che
 la interrompe a metà deve sapere che riprende da dove era.

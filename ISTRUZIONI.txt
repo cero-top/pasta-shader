@@ -45,9 +45,16 @@ GIOCARE
 - In gioco: F1 menu, F2 "cosa limita gli fps", F3 statistiche.
 
 
-LA VOCE "P" DEL MENU: PREPARA SHADER E PIPELINE
+LE VOCI "0" E "P" DEL MENU: PREPARARE SHADER E PIPELINE
 
-Serve a togliere gli scatti, e ci vuole tempo: 5-25 minuti.
+Serve a togliere gli scatti, e ci vuole tempo.
+
+  0  prepara TUTTO: ogni shader e tutte le circa 82.000 pipeline che il
+     layer conosce. Da 25 a 60 minuti. E' la piu' completa: dopo, non
+     dovresti vedere nessuno scatto da pipeline.
+
+  P  prepara gli shader e le pipeline gia' usate dalle run precedenti.
+     5-25 minuti: molto piu' corta, e per giocare basta questa.
 Il gioco traduce i suoi programmi mentre gioca, e si ferma ogni volta
 che ne incontra uno nuovo (blocchi da 100-200 ms). La voce P li traduce
 tutti prima: circa 26.900 shader, poi le pipeline.
