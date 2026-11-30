@@ -118,11 +118,21 @@ Short versions, from the release page to the first launch:
 [English](docs/quickstart.md) · [italiano](docs/quickstart.it.md)
 
 
-**First start is guarded.** If the preparation has never completed on this machine, the
-launcher refuses to go in and says why: the picture would stay black while the title compiles
-pipelines it does not have yet. Pick `0` (or `P`), and from the next start it goes straight
-through. The marker is `pasta-preparato.txt` next to the launcher; `-SaltaPreparazione` forces
-the start anyway.
+**The first start is the preparation.** With no state on this machine the launcher does not
+show the profile menu at all: it says the pipelines must be compiled first, runs the full
+preparation (0) with the heartbeat, and only then offers the profiles, with the one that
+matches your card preselected (it reads the video memory from the registry, because WMI
+reports 4 GB for anything larger). Every later start goes straight to the menu.
+
+**Before every start it checks the cache.** If the compiled shaders and the pipeline library
+are not where the layer looks for them, it does not start the game: it runs the preparation
+and says so. A start without them is a black picture and multi-second stalls, which is what
+made people call this broken. `-SaltaPreparazione` forces the start anyway, and the state
+lives in `pasta-stato.txt` and `pasta-preparato.txt` next to the launcher.
+
+**The desktop shortcut is created once**, verified on every start (and regenerated when it
+points elsewhere), and falls back to a plain `Pasta.url` when the desktop cannot be written,
+as happens with some OneDrive redirections.
 
 The archive holds **only this launcher** (about 400 KB): no layer, no DLLs, no game files. The layer comes from its own release, fetched by the installer.
 

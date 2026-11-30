@@ -64,9 +64,9 @@ powershell -ExecutionPolicy Bypass -File .\INSTALLA.ps1 -Test
   Solo l'8 GB è misurato; gli altri sono stime e il menu lo dice.
 - **Invio** ripete l'ultima scelta.
 
-Al primissimo avvio il launcher rifiuta di entrare finche' la preparazione non e' stata
-fatta una volta: il quadro resterebbe nero mentre il gioco compila pipeline che non ha.
-Scegli `0`.
+Il primissimo avvio non mostra questo menu: il launcher dice che le pipeline vanno compilate
+prima e le compila lui, poi propone i profili con quello giusto per la tua scheda gia' scelto.
+Gli avvii successivi arrivano direttamente qui.
 
 ## 5. Nel gioco
 

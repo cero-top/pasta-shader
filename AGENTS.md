@@ -103,13 +103,15 @@ Expand-Archive "$env:TEMP\repo.zip" "$env:TEMP\prova" -Force
 **Never** `git archive | tar -x`: piping through PowerShell's stdout corrupts the binary
 stream and the archive comes out as "damaged tar archive".
 
-## The first-start guard
+## The first start
 
-`pasta-preparato.txt` next to the launcher is written when `preload` finishes. Without it the
-launcher exits 3 with an explanation instead of starting: on a machine where the pipelines
-have never been built the first session is a black picture and multi-second stalls, and that
-is what makes people call it broken. `-SaltaPreparazione` forces a start. Do not remove the
-guard to make a test easier: pass the flag.
+Without `pasta-preparato.txt` or `pasta-stato.txt` the launcher does not show the menu: it
+runs the full preparation, writes both files, and only then offers the profiles. The state
+file also records the desktop shortcut answer and whether it was created. A cache check before
+every start blocks the launch when `cache\shaders` and `cache\pipelines\host-pipelines.bin` are
+missing or empty, and runs the preparation instead. `-SaltaPreparazione` forces a start; use it
+in tests rather than weakening the guard. `-NoStart` prints the profile, the limits, the cache
+verdict and the simulated shortcut without touching anything.
 
 ## Profiles
 

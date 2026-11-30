@@ -65,8 +65,9 @@ powershell -ExecutionPolicy Bypass -File .\INSTALLA.ps1 -Test
   8 GB profile is measured; the others are estimates and the menu says so.
 - **Enter** repeats the last choice.
 
-On the very first start the launcher refuses to go in until the preparation has run once:
-the picture would be black while the title compiles pipelines it does not have. Pick `0`.
+The very first start does not show this menu: the launcher says the pipelines must be compiled
+first and runs the preparation itself, then offers the profiles with the one matching your card
+already selected. Every later start comes straight here.
 
 ## 5. In game
 
