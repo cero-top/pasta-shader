@@ -105,6 +105,22 @@ $S = @{
     prepKo        = @{ it = 'Preparazione non completata: puoi rilanciarla da qui.'; en = 'Preparation not completed: you can run it again from here.' }
     prepTorna     = @{ it = 'Premi Invio per tornare al menu'; en = 'Press Enter to go back to the menu' }
     firma         = @{ it = 'pasta-shader  -  fatto in Italia'; en = 'pasta-shader  -  made in Italy' }
+    primo1        = @{ it = 'PRIMA ESECUZIONE: il gioco non parte senza questa fase.'; en = 'FIRST RUN: the game does not start without this step.' }
+    primo2        = @{ it = 'Le pipeline vanno compilate adesso. Senza, il quadro resta nero e il gioco'; en = 'The pipelines are compiled now. Without them the picture stays black and the' }
+    primo3        = @{ it = 'si ferma per secondi ogni volta che incontra un effetto nuovo.'; en = 'game stalls for seconds every time it meets a new effect.' }
+    primoKo       = @{ it = 'La preparazione non e andata a buon fine: il gioco non parte.'; en = 'The preparation did not finish: the game does not start.' }
+    shaderKo1     = @{ it = 'SHADER NON COMPILATI: avviare adesso darebbe un quadro nero.'; en = 'SHADERS NOT COMPILED: starting now would give a black picture.' }
+    shaderKo2     = @{ it = 'Lancio la compilazione, poi si riparte.'; en = 'Running the compilation, then we start again.' }
+    shaderOk      = @{ it = 'shader in cache: presenti'; en = 'shaders in cache: present' }
+    presetNota    = @{ it = 'Il tuo profilo e il 4 (8 GB, 720p): e l unico misurato su una 3060 Ti.'; en = 'Your profile is 4 (8 GB, 720p): the only one measured on a 3060 Ti.' }
+    presetNota2   = @{ it = 'Invio conferma, oppure scrivi il numero di un altro profilo.'; en = 'Enter confirms, or type the number of another profile.' }
+    linkChiedi    = @{ it = 'Vuoi il collegamento "Pasta" sul desktop? (S/n)'; en = 'Create a "Pasta" shortcut on the desktop? (Y/n)' }
+    linkFatto     = @{ it = 'collegamento creato'; en = 'shortcut created' }
+    linkCero      = @{ it = 'collegamento gia presente e valido'; en = 'shortcut already there and valid' }
+    linkRifatto   = @{ it = 'collegamento rigenerato: puntava altrove'; en = 'shortcut regenerated: it pointed elsewhere' }
+    linkFail      = @{ it = 'collegamento non creato (Desktop non scrivibile): fatto Pasta.url'; en = 'shortcut not created (Desktop not writable): Pasta.url made instead' }
+    linkNo        = @{ it = 'collegamento non richiesto'; en = 'shortcut not requested' }
+    linkSimula    = @{ it = 'collegamento: simulato (prova a vuoto)'; en = 'shortcut: simulated (dry run)' }
     nonPreparato  = @{ it = 'NON PREPARATO: finche'' non scegli 0 il quadro resta NERO e a scatti.'; en = 'NOT PREPARED: until you pick 0 the picture stays BLACK and stutters.' }
     nonPreparato2 = @{ it = 'Senza le pipeline compilate il gioco non disegna: non e'' un difetto, e'' compilazione.'; en = 'Without the pipelines compiled the game does not draw: that is compilation, not a defect.' }
     forzo1        = @{ it = 'Avvio forzato senza preparazione: il quadro restera'' nero per un pezzo.'; en = 'Starting without preparation: the picture will be black for a while.' }
@@ -277,15 +293,123 @@ function Prepara([bool]$tutto) {
     Read-Host ('  ' + (T 'prepTorna'))
 }
 
+# ---------------- state, cache check, shortcut ----------------
+$statoFile = Join-Path $here 'pasta-stato.txt'
+
+function Stato([string]$chiave) {
+    if (-not (Test-Path $statoFile)) { return '' }
+    $riga = @(Get-Content $statoFile -ErrorAction SilentlyContinue | Where-Object { $_ -like ($chiave + '=*') })
+    if ($riga.Count -eq 0) { return '' }
+    return ($riga[0].Split('=', 2)[1]).Trim()
+}
+
+function SalvaStato([string]$chiave, [string]$valore) {
+    $righe = @()
+    if (Test-Path $statoFile) { $righe = @(Get-Content $statoFile | Where-Object { $_ -notlike ($chiave + '=*') }) }
+    $righe += ($chiave + '=' + $valore)
+    Set-Content -Path $statoFile -Value $righe -Encoding ASCII
+}
+
+function CacheShaderOk {
+    # The preparation writes into the layer's cache: next to this launcher (victory-data), or
+    # wherever a victory.toml points. Both are checked; one of them must hold shaders and a
+    # pipeline library, or the title would draw nothing.
+    $posti = @()
+    if ($dati) { $posti += $dati }
+    if ($gioco) {
+        $toml = Join-Path (Split-Path -Parent $gioco) 'victory.toml'
+        if (Test-Path $toml) {
+            $riga = @(Get-Content $toml -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\s*cache_dir\s*=' })
+            if ($riga.Count -gt 0) {
+                $val = ($riga[0].Split('=', 2)[1]).Trim()
+                $posti += $val.Trim("'").Trim('"')
+            }
+        }
+    }
+    foreach ($base in $posti) {
+        if (-not $base) { continue }
+        $sh = Join-Path $base 'cache\shaders'
+        if (-not (Test-Path $sh)) { continue }
+        $quanti = @(Get-ChildItem $sh -Recurse -File -ErrorAction SilentlyContinue).Count
+        $lib = Join-Path $base 'cache\pipelines\host-pipelines.bin'
+        $dim = 0
+        if (Test-Path $lib) { $dim = (Get-Item $lib).Length }
+        if ($quanti -gt 0 -and $dim -gt 0) { return $true }
+    }
+    return $false
+}
+
+function Collegamento {
+    $dest = [Environment]::GetFolderPath('Desktop')
+    if ($NoStart) { Write-Host ('  ' + (T 'linkSimula') + ': ' + (Join-Path $dest 'Pasta.lnk')) -ForegroundColor DarkGray; return }
+    $target = Join-Path $here 'PASTA.cmd'
+    if (-not (Test-Path $target)) { return }
+    $lnk = Join-Path $dest 'Pasta.lnk'
+
+    $sceltaLink = Stato 'scorciatoia'
+    if (-not $sceltaLink) {
+        $r = Read-Host ('  ' + (T 'linkChiedi'))
+        if ($r -and $r.Trim().ToLower() -eq 'n') { SalvaStato 'scorciatoia' 'no'; Write-Host ('  ' + (T 'linkNo')) -ForegroundColor DarkGray; return }
+        SalvaStato 'scorciatoia' 'si'
+    }
+    if ((Stato 'scorciatoia') -eq 'no') { return }
+
+    if ($NoStart) { Write-Host ('  ' + (T 'linkSimula') + ': ' + $lnk) -ForegroundColor DarkGray; return }
+
+    if (Test-Path $lnk) {
+        try {
+            $esistente = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+            if ($esistente.TargetPath -eq $target) { Write-Host ('  ' + (T 'linkCero')) -ForegroundColor DarkGray; return }
+        } catch { }
+    }
+    try {
+        $sh = New-Object -ComObject WScript.Shell
+        $l = $sh.CreateShortcut($lnk)
+        $l.TargetPath = $target
+        $l.WorkingDirectory = $here
+        $icona = Join-Path $here 'assets\avvio.ico'
+        if (Test-Path $icona) { $l.IconLocation = "$icona,0" }
+        $l.Description = 'pasta-shader'
+        $l.Save()
+        if (Test-Path $lnk) { Write-Host ('  ' + (T 'linkRifatto')) -ForegroundColor Green } 
+    } catch {
+        try {
+            $url = Join-Path $dest 'Pasta.url'
+            Set-Content -Path $url -Value @('[InternetShortcut]', "URL=file:///$($target -replace '\\','/')", 'IconIndex=0') -Encoding ASCII
+            Write-Host ('  ' + (T 'linkFail')) -ForegroundColor Yellow
+        } catch { Write-Host ('  ' + (T 'linkFail')) -ForegroundColor Yellow }
+    }
+}
 if ($Prepara) { Prepara $Tutto; exit 0 }
+
+# ---------------- first run: the pipelines before the menu ----------------
+$pronto = (Test-Path (Join-Path $here 'pasta-preparato.txt')) -or ((Stato 'pipeline') -ne '')
+if (-not $pronto -and -not $SaltaPreparazione -and -not $NoStart) {
+    Clear-Host
+    Write-Host ''
+    Write-Host ('  ' + (T 'primo1')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'primo2')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'primo3')) -ForegroundColor Yellow
+    Write-Host ''
+    Prepara $true
+    if (-not (Test-Path (Join-Path $here 'pasta-preparato.txt'))) {
+        Write-Host ''
+        Write-Host ('  ' + (T 'primoKo')) -ForegroundColor Red
+        if ($dati) { Write-Host ('  ' + (T 'logLbl') + ': ' + (Join-Path $dati 'logs')) }
+        Write-Host ''
+        exit 4
+    }
+    SalvaStato 'pipeline' (Get-Date -Format 'yyyy-MM-dd HH:mm')
+}
 
 # ---------------- choice ----------------
 $scelta = $Profilo
 while ($true) {
     if (-not $scelta) {
         MostraMenu
+        if (-not $prec) { Write-Host ('  ' + (T 'presetNota')) -ForegroundColor Cyan; Write-Host ('  ' + (T 'presetNota2')) -ForegroundColor DarkGray; Write-Host '' }
         $r = Read-Host ('   ' + (T 'scelta'))
-        if ([string]::IsNullOrWhiteSpace($r)) { $r = $prec }
+        if ([string]::IsNullOrWhiteSpace($r)) { if ($prec) { $r = $prec } else { $r = '4' } }
         $scelta = $r.Trim().ToUpper()
     }
     if ($scelta -eq '0') { Prepara $true; $scelta = ''; continue }
@@ -320,7 +444,14 @@ if ($conf.Autopilot -eq '1') { $env:VICTORY_AUTOPILOT = '1' }
 
 $argomenti = @('play', $gioco) + $p.Scen + $comune + $extra
 
+# The shaders must be in the cache before anything is started: without them the title draws nothing.
+$shaderOk = CacheShaderOk
+
 if ($NoStart) {
+    Write-Host ''
+    if ($shaderOk) { Write-Host ('  ' + (T 'shaderOk')) -ForegroundColor DarkGray }
+    else { Write-Host ('  ' + (T 'shaderKo1')) -ForegroundColor Yellow; Write-Host ('  ' + (T 'shaderKo2')) -ForegroundColor Yellow }
+    Collegamento
     Write-Host ''
     Write-Host ((T 'profilo') + ": $($p.Vram)  $($p.Nome)  [$($p.Misura)]")
     Write-Host ((T 'tetti') + ':   ' + ((T 'tettiDett') -f $p.Budget, $p.Soft, $p.Room))
@@ -376,6 +507,20 @@ if ($dati) {
     }
     Set-Content -Path $file -Value $tenute -Encoding ASCII
 }
+if (-not $shaderOk -and -not $SaltaPreparazione) {
+    Write-Host ''
+    Write-Host ('  ' + (T 'shaderKo1')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'shaderKo2')) -ForegroundColor Yellow
+    Prepara $true
+    if (-not (CacheShaderOk)) {
+        Write-Host ('  ' + (T 'primoKo')) -ForegroundColor Red
+        if ($dati) { Write-Host ('  ' + (T 'logLbl') + ': ' + (Join-Path $dati 'logs')) }
+        exit 5
+    }
+}
+
+Collegamento
+
 # ---------------- launch ----------------
 Clear-Host
 Write-Host ''

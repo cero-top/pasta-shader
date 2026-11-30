@@ -2,6 +2,7 @@
 pasta.ini
 pasta-ultima.txt
 pasta-preparato.txt
+pasta-stato.txt
 
 # layer data, logs and cache
 victory-data/
