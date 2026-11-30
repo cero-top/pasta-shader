@@ -66,7 +66,7 @@ A profile per **memory class**, not per card:
 | 1 · 24 GB | 14,000 MB | 6,000 MB | 88 % | 1440p, DLSS Quality |
 | 2 · 16 GB | 9,000 MB | 4,000 MB | 86 % | 1440p, DLSS Balanced |
 | 3 · 12 GB | 6,500 MB | 3,000 MB | 84 % | 1440p, DLSS Performance |
-| **4 · 8 GB** | **4,200 MB** | **2,000 MB** | **78 %** | **720p, DLSS Quality** |
+| **4 · 8 GB** | **4,200 MB** | **1,500 MB** | **84 %** | **720p, DLSS Performance** |
 | 5 · 6 GB | 2,400 MB | 1,200 MB | 70 % | 540p, DLSS Performance |
 | 6 · diagnostics | as 8 GB | as 8 GB | 78 % | 720p + F2, F3, stage times |
 
