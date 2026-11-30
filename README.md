@@ -66,7 +66,7 @@ A profile per **memory class**, not per card:
 | 1 · 24 GB | 14,000 MB | 6,000 MB | 88 % | 1440p, DLSS Quality |
 | 2 · 16 GB | 9,000 MB | 4,000 MB | 86 % | 1440p, DLSS Balanced |
 | 3 · 12 GB | 6,500 MB | 3,000 MB | 84 % | 1440p, DLSS Performance |
-| **4 · 8 GB** | **4,200 MB** | **2,000 MB** | **78 %** | **720p, DLSS Quality** |
+| **4 · 8 GB** | **4,200 MB** | **1,500 MB** | **84 %** | **720p, DLSS Performance** |
 | 5 · 6 GB | 2,400 MB | 1,200 MB | 70 % | 540p, DLSS Performance |
 | 6 · diagnostics | as 8 GB | as 8 GB | 78 % | 720p + F2, F3, stage times |
 
@@ -118,11 +118,21 @@ Short versions, from the release page to the first launch:
 [English](docs/quickstart.md) · [italiano](docs/quickstart.it.md)
 
 
-**First start is guarded.** If the preparation has never completed on this machine, the
-launcher refuses to go in and says why: the picture would stay black while the title compiles
-pipelines it does not have yet. Pick `0` (or `P`), and from the next start it goes straight
-through. The marker is `pasta-preparato.txt` next to the launcher; `-SaltaPreparazione` forces
-the start anyway.
+**The first start is the preparation.** With no state on this machine the launcher does not
+show the profile menu at all: it says the pipelines must be compiled first, runs the full
+preparation (0) with the heartbeat, and only then offers the profiles, with the one that
+matches your card preselected (it reads the video memory from the registry, because WMI
+reports 4 GB for anything larger). Every later start goes straight to the menu.
+
+**Before every start it checks the cache.** If the compiled shaders and the pipeline library
+are not where the layer looks for them, it does not start the game: it runs the preparation
+and says so. A start without them is a black picture and multi-second stalls, which is what
+made people call this broken. `-SaltaPreparazione` forces the start anyway, and the state
+lives in `pasta-stato.txt` and `pasta-preparato.txt` next to the launcher.
+
+**The desktop shortcut is created once**, verified on every start (and regenerated when it
+points elsewhere), and falls back to a plain `Pasta.url` when the desktop cannot be written,
+as happens with some OneDrive redirections.
 
 The archive holds **only this launcher** (about 400 KB): no layer, no DLLs, no game files. The layer comes from its own release, fetched by the installer.
 
