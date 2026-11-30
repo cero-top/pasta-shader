@@ -96,6 +96,58 @@ Stampa il profilo e il comando esatto che userebbe.
   repository: le licenze non lo permettono;
 - la **tua copia** del titolo.
 
+## Il menu
+
+Quello che si vede al doppio clic (testo vero, non un disegno):
+
+```
+============================================================
+    pasta-shader  -  launcher
+============================================================
+
+   1   NORMALE       720p + DLSS Quality
+   2   ZONE PESANTI  540p + DLSS Performance
+   3   LEGGERO       360p + Ultra Performance
+   4   DIAGNOSTICA   720p + strumenti accesi
+
+   Invio = ultima scelta usata [1]
+
+Scelta:
+```
+
+## v1.0 — cosa è stato misurato
+
+Tutto su una macchina: Windows 11 24H2, Ryzen 5 5600X, 32 GB, **RTX 3060 Ti 8 GB**,
+driver 621.40, layer Broadside-RT `3c6961e`.
+
+| Cosa | Prima | Dopo |
+|---|---|---|
+| frame rate nel mondo | 4 fps | 21 fps |
+| frame time | 224 ms | 47 ms |
+| scheda | 8.962 MB su 7.063 (sopra) | 6.850 MB su 7.168 |
+| memoria video riversata in RAM | 9.792 MB | ~8.000 MB |
+| istanze fantasma del gioco | 10 insieme | 0 (la guardia) |
+| pipeline da creare giocando | ~2.300 per sessione | 0 (82.804 precompilate) |
+
+Con il preset di sottomissione di foxhound v0.8.2 acceso: **26-31 fps** nelle zone leggere,
+col cap di 30 toccato.
+
+## Test
+
+Otto casi, tutti eseguiti sulla build pubblicata (`PASTA.cmd -Profilo N -NoStart`):
+
+| Test | Esito |
+|---|---|
+| i quattro profili costruiscono un comando valido, con i tetti attaccati al nome | PASS |
+| profilo 2 = 540p + DLSS Performance | PASS |
+| profilo 4 accende advisor e stage times | PASS |
+| la guardia blocca la seconda istanza (exit 1, con il perché) | PASS |
+| senza la cartella del gioco, il messaggio dice cosa manca | PASS |
+
+Il test a vuoto ha trovato due bug veri prima di arrivare a te: `$home` è di sola lettura in
+Windows PowerShell, e `--set NOME=` concatenato senza parentesi produceva `--set NOME= 4200`,
+cioè uno switch vuoto e un argomento vagante — i tetti non venivano applicati.
+
 ## Crediti e licenza
 
 GPL-3.0-or-later, come il layer da cui dipende (vedi [LICENSE](LICENSE)).
