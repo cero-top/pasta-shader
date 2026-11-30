@@ -117,6 +117,8 @@ exist yet.
 Short versions, from the release page to the first launch:
 [English](docs/quickstart.md) · [italiano](docs/quickstart.it.md)
 
+The archive holds **only this launcher** (about 400 KB): no layer, no DLLs, no game files. The layer comes from its own release, fetched by the installer.
+
 **The automatic way** — `INSTALLA.cmd`, seven steps:
 
 1. finds the game folder (or asks for it);
@@ -185,6 +187,34 @@ The dry run found two real bugs before they reached anyone: `$home` is read-only
 PowerShell 5.1, and `--set NAME=` concatenated without parentheses produced `--set NAME= 4200`
 — an empty switch and a stray argument, so **the limits were never applied and nothing said
 so**.
+
+## Lineage: what is ours, and what is not
+
+This repository is a **launcher**. It does not contain the layer that runs the title, and it
+does not contain a single line written by the layer's authors copied in here.
+
+The chain, oldest first:
+
+| Project | What it is | Licence |
+|---|---|---|
+| [Marvisak/VIctory](https://github.com/Marvisak/VIctory) | the original layer: loader, runtime services, the D3D12 back end and the shader recompiler | GPL-3.0 |
+| [readmet3xt-lab/foxhound](https://github.com/readmet3xt-lab/foxhound) | a VIctory fork tuned for NVIDIA RTX: DLSS Super Resolution and Frame Generation, Series X at 1440p, fewer stalls | GPL-3.0 |
+| [Kemerd/Broadside-RT](https://github.com/Kemerd/Broadside-RT) | a foxhound-based fork: pipelines assembled from loose pieces, the parallel submitting thread, 32:9, HDR10, Reflex, ray tracing | GPL-3.0 |
+
+**What pasta-shader adds**: a PowerShell menu with profiles by video-memory class and their
+measured limits, the single-instance guard, the installer that fetches and SHA-256-verifies
+the layer, the precompile orchestration, and the measurements behind the numbers — plus the
+profile defaults (the submission preset) that foxhound v0.8.2 turned on in its own launcher.
+
+**What it does not claim**: none of the layer's work is ours. `victory.exe` is Broadside-RT's
+build, taken unmodified from its own release when the installer fetches it. If a number here
+about frame rates looks good, the credit for the machinery is theirs; what we measured and
+adjusted is the memory budget it lives inside.
+
+The layer is fetched, never vendored: `INSTALLA.cmd` downloads the release from
+`Kemerd/Broadside-RT`, checks its SHA-256 against the digest GitHub publishes, and puts it
+where the launcher expects it. The source of that build is in that repository, as GPL-3.0
+requires.
 
 ## Credits and licence
 
