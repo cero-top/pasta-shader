@@ -105,6 +105,10 @@ $S = @{
     prepKo        = @{ it = 'Preparazione non completata: puoi rilanciarla da qui.'; en = 'Preparation not completed: you can run it again from here.' }
     prepTorna     = @{ it = 'Premi Invio per tornare al menu'; en = 'Press Enter to go back to the menu' }
     firma         = @{ it = 'pasta-shader  -  fatto in Italia'; en = 'pasta-shader  -  made in Italy' }
+    nonPreparato  = @{ it = 'NON PREPARATO: finche'' non scegli 0 il quadro resta NERO e a scatti.'; en = 'NOT PREPARED: until you pick 0 the picture stays BLACK and stutters.' }
+    nonPreparato2 = @{ it = 'Senza le pipeline compilate il gioco non disegna: non e'' un difetto, e'' compilazione.'; en = 'Without the pipelines compiled the game does not draw: that is compilation, not a defect.' }
+    forzo1        = @{ it = 'Avvio forzato senza preparazione: il quadro restera'' nero per un pezzo.'; en = 'Starting without preparation: the picture will be black for a while.' }
+    forzo2        = @{ it = 'Parto fra 5 secondi. CTRL+C per tornare al menu.'; en = 'Starting in 5 seconds. CTRL+C to go back to the menu.' }
     maiPreparato  = @{ it = 'PRIMA VOLTA: shader e pipeline non sono ancora stati preparati.'; en = 'FIRST TIME: shaders and pipelines have not been prepared yet.' }
     maiPrep2      = @{ it = 'Se parti adesso il quadro resta nero e il gioco si blocca per secondi:'; en = 'If you start now the picture stays black and the game stalls for seconds:' }
     maiPrep3      = @{ it = 'sta compilando mentre gioca. Scegli 0 dal menu (o P se hai fretta).'; en = 'it is compiling while it plays. Pick 0 in the menu (or P if you are in a hurry).' }
@@ -192,6 +196,12 @@ if (Test-Path $ultima) { $l = (Get-Content $ultima -Raw).Trim(); if ($profili.Co
 
 function MostraMenu {
     Clear-Host
+    $preparato = Test-Path (Join-Path $here 'pasta-preparato.txt')
+    if (-not $preparato) {
+        Write-Host ''
+        Write-Host ('  ' + (T 'nonPreparato')) -ForegroundColor Yellow
+        Write-Host ('  ' + (T 'nonPreparato2')) -ForegroundColor Yellow
+    }
     Write-Host '=============================================================='
     Write-Host ('    ' + (T 'titolo'))
     Write-Host '=============================================================='
@@ -335,6 +345,13 @@ if (-not (Test-Path $marcatore) -and -not $SaltaPreparazione) {
     Write-Host ('  ' + (T 'maiPrepSalta')) -ForegroundColor DarkGray
     Write-Host ''
     exit 3
+}
+
+if ($SaltaPreparazione -and -not (Test-Path (Join-Path $here 'pasta-preparato.txt'))) {
+    Write-Host ''
+    Write-Host ('  ' + (T 'forzo1')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'forzo2')) -ForegroundColor Yellow
+    Start-Sleep -Seconds 5
 }
 
 # ---------------- launch ----------------
