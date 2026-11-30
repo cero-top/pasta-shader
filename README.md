@@ -83,7 +83,10 @@ generation, the third-party MFG unlocker, DLSS Ray Reconstruction, HDR10 and ray
 
 The title does not ship compiled for your card: the layer translates its programs while you
 play. The first time it meets a new effect it stops to compile it, and you see 100-200 ms
-stalls. Two entries compile them up front:
+stalls. **Do this before you play for the first time.** It is not a suggestion: without it the
+first session stutters badly and it looks like the launcher does not work.
+
+Two entries compile them up front:
 
 - **`0` — everything**: every shader and every pipeline the layer knows (about 82,000). 25 to
   60 minutes. The surest way never to see a pipeline stall, and the longest.

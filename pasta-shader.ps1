@@ -53,8 +53,11 @@ $S = @{
     stima         = @{ it = '(stima)'; en = '(estimate)' }
     misurato      = @{ it = '<= misurato'; en = '<= measured' }
     strumenti     = @{ it = 'strumenti'; en = 'tools' }
-    voceTutto     = @{ it = '0   Prepara TUTTO: shader + tutte le pipeline (25-60 minuti)'; en = '0   Prepare EVERYTHING: shaders + every pipeline (25-60 minutes)' }
-    vocePrepara   = @{ it = 'P   Prepara gli shader + le pipeline gia'' usate (5-25 minuti)'; en = 'P   Prepare shaders + the pipelines already used (5-25 minutes)' }
+    voceTutto     = @{ it = '0   Prepara TUTTO: shader + tutte le pipeline   << IMPORTANTISSIMO, fallo prima di giocare'; en = '0   Prepare EVERYTHING: shaders + every pipeline   << VERY IMPORTANT, do this before you play' }
+    vocePrepara   = @{ it = 'P   Prepara gli shader + le pipeline gia'' usate (la rapida, se hai fretta)'; en = 'P   Prepare shaders + the pipelines already used (the short one, if you are in a hurry)' }
+    avvisoImp1    = @{ it = 'IMPORTANTE: prima di giocare la prima volta scegli 0 dal menu.'; en = 'IMPORTANT: before you play for the first time, pick 0 in the menu.' }
+    avvisoImp2    = @{ it = 'Senza, il gioco si blocca 100-200 ms ogni volta che incontra un effetto nuovo,'; en = 'Without it the game stalls 100-200 ms every time it meets a new effect:' }
+    avvisoImp3    = @{ it = 'e sembra che vada male quando invece sta solo compilando.'; en = 'it looks like it runs badly when it is only compiling.' }
     prepTitoloT   = @{ it = 'Preparazione completa: tutto quello che il layer conosce'; en = 'Full preparation: everything the layer knows' }
     prepTutto1    = @{ it = 'Compila ogni shader e ogni pipeline che il layer conosce: circa'; en = 'Compiles every shader and every pipeline the layer knows: about' }
     prepTutto2    = @{ it = '82.000 pipeline. E'' il modo piu'' sicuro di non vedere mai piu'' uno'; en = '82,000 pipelines. It is the surest way never to see a pipeline stall' }
@@ -62,6 +65,7 @@ $S = @{
     prepTutto4    = @{ it = 'secondo la scheda e il processore.'; en = '' }
     prepRapida1   = @{ it = 'Compila gli shader e le pipeline che le run precedenti hanno gia'''; en = 'Compiles the shaders and the pipelines earlier runs already used:' }
     prepRapida2   = @{ it = 'usato. Molto piu'' corta, e per giocare basta questa.'; en = 'much shorter, and enough to play.' }
+    prepPrima1    = @{ it = 'Fallo PRIMA di giocare la prima volta: non e'' un consiglio.'; en = 'Do this BEFORE you play the first time: it is not a suggestion.' }
     ultimaScelta  = @{ it = 'Invio = ultima scelta usata'; en = 'Enter = last choice used' }
     scelta        = @{ it = 'Scelta'; en = 'Choice' }
     nonValida     = @{ it = 'Scelta non valida: 1, 2, 3, 4, 5, 6 oppure P.'; en = 'Invalid choice: 1, 2, 3, 4, 5, 6 or P.' }
@@ -187,6 +191,8 @@ function Prepara([bool]$tutto) {
     Write-Host ('    ' + (T $(if ($tutto) { 'prepTitoloT' } else { 'prepTitolo' })))
     Write-Host '=============================================================='
     Write-Host ''
+    Write-Host ('  ' + (T 'prepPrima1')) -ForegroundColor Yellow
+    Write-Host ''
     if ($tutto) {
         foreach ($k in 'prepTutto1', 'prepTutto2', 'prepTutto3', 'prepTutto4') {
             $x = T $k
@@ -295,8 +301,12 @@ Write-Host ('  ' + (T 'invioCaric'))
 Write-Host ('  ' + (T 'tasti'))
 Write-Host ''
 if (-not (Test-Path (Join-Path $dati 'cache'))) {
-    Write-Host ('  ' + (T 'primaVolta1')) -ForegroundColor Yellow
-    Write-Host ('  ' + (T 'primaVolta2')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'avvisoImp1')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'avvisoImp2')) -ForegroundColor Yellow
+    Write-Host ('  ' + (T 'avvisoImp3')) -ForegroundColor Yellow
+    Write-Host ''
+} else {
+    Write-Host ('  ' + (T 'avvisoImp1')) -ForegroundColor DarkYellow
     Write-Host ''
 }
 Write-Host ('  ' + (T 'avvio'))

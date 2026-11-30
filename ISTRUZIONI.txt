@@ -47,6 +47,7 @@ GIOCARE
 
 LE VOCI "0" E "P" DEL MENU: PREPARARE SHADER E PIPELINE
 
+E' LA COSA PIU' IMPORTANTE DA FARE PRIMA DI GIOCARE.
 Serve a togliere gli scatti, e ci vuole tempo.
 
   0  prepara TUTTO: ogni shader e tutte le circa 82.000 pipeline che il
