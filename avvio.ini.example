@@ -1,0 +1,28 @@
+# ============================================================
+#  avvio.ini  -  configurazione del launcher
+#
+#  Copia questo file in "avvio.ini" e sistema i percorsi.
+#  Tutte le voci sono facoltative: se mancano, il launcher cerca
+#  da solo accanto a se (victory.exe, la cartella del gioco,
+#  nvidia-sdk\, amd-sdk\, victory-data\).
+#  I percorsi con spazi vanno fra "virgolette".
+# ============================================================
+
+# --- percorsi ---
+Victory     = F:\DSH\Broadside-RT\target\release\victory.exe
+Gioco       = D:\Games\MiaCopia\game_scarlett_master.exe
+VictoryHome = F:\Broadside14 Data
+Streamline  = F:\DSH\Broadside-RT\nvidia-sdk\Streamline\bin\x64
+FidelityFx  = F:\DSH\Broadside-RT\amd-sdk\FidelityFX\bin
+
+# --- tetti di memoria (in MB) ---
+# NON scendere sotto 4200: con 3000 il layer rifiuta le texture e il
+# quadro diventa scuro (25.000 rifiuti misurati in una run).
+TextureBudget = 4200
+TextureSoft   = 2000
+RoomPercent   = 78
+
+# --- altro ---
+Fps       = 30
+Autopilot = 1
+Profilo   = 1

@@ -1,0 +1,20 @@
+# la tua configurazione, non va nel repository
+avvio.ini
+avvio-ultima-scelta.txt
+
+# dati, log e cache del layer
+victory-data/
+*.log
+*.dmp
+
+# binari: si prendono dalle release del layer o si compilano.
+# Le DLL di NVIDIA e AMD non possono stare in un repository.
+victory.exe
+victory-win10.exe
+nvidia-sdk/
+amd-sdk/
+fidelityfx/
+
+# Windows
+Thumbs.db
+desktop.ini
