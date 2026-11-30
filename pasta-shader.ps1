@@ -182,12 +182,12 @@ if (-not $vic) {
 # ---------------- profiles ----------------
 # Limits in MB: textures on the card, host copies in RAM, percent of the budget.
 $profili = [ordered]@{
-    '1' = @{ Vram='24 GB'; Nome='1440p + DLSS Quality';      Scena=@('--res','1440','--dlss','quality');                 Budget='14000'; Soft='6000'; Room='88'; Misura='stimato' }
-    '2' = @{ Vram='16 GB'; Nome='1440p + DLSS Balanced';     Scena=@('--res','1440','--dlss','balanced');                Budget='9000';  Soft='4000'; Room='86'; Misura='stimato' }
-    '3' = @{ Vram='12 GB'; Nome='1440p + DLSS Performance';  Scena=@('--res','1440','--dlss','performance');             Budget='6500';  Soft='3000'; Room='84'; Misura='stimato' }
-    '4' = @{ Vram=' 8 GB'; Nome='720p + DLSS Quality';       Scena=@('--series-s','--dlss','quality');                   Budget='4200';  Soft='2000'; Room='78'; Misura='MISURATO' }
-    '5' = @{ Vram=' 6 GB'; Nome='540p + DLSS Performance';   Scena=@('--series-s','--dlss','performance','--set','VICTORY_MENU_S_RES=540'); Budget='2400'; Soft='1200'; Room='70'; Misura='stimato' }
-    '6' = @{ Vram='   -  '; Nome='Diagnostics (720p + F2/F3)'; Scena=@('--series-s','--dlss','quality');                 Budget='4200';  Soft='2000'; Room='78'; Misura='strumenti' }
+    '1' = @{ Vram='24 GB'; Nome='1440p + DLSS Quality';      Scen=@('--res','1440','--dlss','quality', '--set','VICTORY_MENU_CONSOLE=series-x','--set','VICTORY_MENU_RES=1440');                 Budget='14000'; Soft='6000'; Room='88'; Misura='stimato' }
+    '2' = @{ Vram='16 GB'; Nome='1440p + DLSS Balanced';     Scen=@('--res','1440','--dlss','balanced', '--set','VICTORY_MENU_CONSOLE=series-x','--set','VICTORY_MENU_RES=1440');                Budget='9000';  Soft='4000'; Room='86'; Misura='stimato' }
+    '3' = @{ Vram='12 GB'; Nome='1440p + DLSS Performance';  Scen=@('--res','1440','--dlss','performance', '--set','VICTORY_MENU_CONSOLE=series-x','--set','VICTORY_MENU_RES=1440');             Budget='6500';  Soft='3000'; Room='84'; Misura='stimato' }
+    '4' = @{ Vram=' 8 GB'; Nome='720p + DLSS Quality';       Scen=@('--series-s','--dlss','quality', '--set','VICTORY_MENU_CONSOLE=series-s','--set','VICTORY_MENU_S_RES=720');                   Budget='4200';  Soft='2000'; Room='78'; Misura='MISURATO' }
+    '5' = @{ Vram=' 6 GB'; Nome='540p + DLSS Performance';   Scen=@('--series-s','--dlss','performance','--set','VICTORY_MENU_CONSOLE=series-s','--set','VICTORY_MENU_S_RES=540'); Budget='2400'; Soft='1200'; Room='70'; Misura='stimato' }
+    '6' = @{ Vram='   -  '; Nome='Diagnostics (720p + F2/F3)'; Scen=@('--series-s','--dlss','quality', '--set','VICTORY_MENU_CONSOLE=series-s','--set','VICTORY_MENU_S_RES=720');                 Budget='4200';  Soft='2000'; Room='78'; Misura='strumenti' }
 }
 
 $ultima = Join-Path $here 'pasta-ultima.txt'
@@ -354,6 +354,28 @@ if ($SaltaPreparazione -and -not (Test-Path (Join-Path $here 'pasta-preparato.tx
     Start-Sleep -Seconds 5
 }
 
+# The layer lets the F1 settings file win over the command line (play.rs: saved(...).map_or(o.series_s, ...)),
+# so a stale console in there silently turns an 8 GB profile into Series X at 1440p. Write the three
+# picture keys the profile asks for, and leave every other line of the user's file alone.
+if ($dati) {
+    $file = Join-Path $dati 'victory-settings.txt'
+    $righe = @()
+    if (Test-Path $file) { $righe = @(Get-Content $file) }
+    $chiavi = 'VICTORY_MENU_CONSOLE', 'VICTORY_MENU_S_RES', 'VICTORY_MENU_RES'
+    $tenute = @($righe | Where-Object { $k = ($_ -split '=')[0].Trim(); $chiavi -notcontains $k })
+    if ($tenute.Count -eq 0) { $tenute = @('# Saved by the F1 menu; applied over the play settings at every start (an empty value: unset).') }
+    $console = if ($p.Scen -contains '--series-s') { 'series-s' } else { 'series-x' }
+    $tenute += ('VICTORY_MENU_CONSOLE=' + $console)
+    if ($console -eq 'series-s') {
+        $sres = '720'
+        for ($i = 0; $i -lt $p.Scen.Count - 1; $i++) { if ($p.Scen[$i] -eq '--set' -and $p.Scen[$i + 1] -like 'VICTORY_MENU_S_RES=*') { $sres = $p.Scen[$i + 1].Split('=')[1] } }
+        $tenute += ('VICTORY_MENU_S_RES=' + $sres)
+        $tenute += 'VICTORY_MENU_RES='
+    } else {
+        $tenute += 'VICTORY_MENU_RES=1440'
+    }
+    Set-Content -Path $file -Value $tenute -Encoding ASCII
+}
 # ---------------- launch ----------------
 Clear-Host
 Write-Host ''
