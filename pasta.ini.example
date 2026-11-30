@@ -9,11 +9,11 @@
 # ============================================================
 
 # --- percorsi ---
-Victory     = F:\DSH\Broadside-RT\target\release\victory.exe
+Victory     = D:\Strumenti\Broadside-RT\target\release\victory.exe
 Gioco       = D:\Games\MiaCopia\game_scarlett_master.exe
-VictoryHome = F:\Broadside14 Data
-Streamline  = F:\DSH\Broadside-RT\nvidia-sdk\Streamline\bin\x64
-FidelityFx  = F:\DSH\Broadside-RT\amd-sdk\FidelityFX\bin
+VictoryHome = D:\Strumenti\victory-data
+Streamline  = D:\Strumenti\Broadside-RT\nvidia-sdk\Streamline\bin\x64
+FidelityFx  = D:\Strumenti\Broadside-RT\amd-sdk\FidelityFX\bin
 
 # --- tetti di memoria (in MB) ---
 # NON scendere sotto 4200: con 3000 il layer rifiuta le texture e il

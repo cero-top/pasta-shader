@@ -64,12 +64,12 @@ $gioco = Primo @(
 $vic = Primo @(
     $conf.Victory,
     (Join-Path $here 'victory.exe'),
-    'F:\DSH\Broadside-RT\target\release\victory.exe'
+    (Join-Path  '..\Broadside-RT\target\release\victory.exe')
 )
 $streamline = Primo @(
     $conf.Streamline,
     (Join-Path $here 'nvidia-sdk\Streamline\bin\x64'),
-    'F:\DSH\Broadside-RT\nvidia-sdk\Streamline\bin\x64'
+    (Join-Path  '..\Broadside-RT\nvidia-sdk\Streamline\bin\x64')
 )
 $fidelityfx = Primo @(
     $conf.FidelityFx,
@@ -79,7 +79,7 @@ $fidelityfx = Primo @(
 $dati = Primo @(
     $conf.VictoryHome,
     (Join-Path $here 'victory-data'),
-    'F:\Broadside14 Data'
+    (Join-Path C:\Users\CERO\AppData\Local 'victory')
 )
 
 # ---------------- protezioni ----------------

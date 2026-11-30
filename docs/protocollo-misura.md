@@ -25,7 +25,7 @@ insieme = zero informazione.
 ## 1. Run A — baseline
 
 ```powershell
-cd F:\DSH\Broadside-RT
+cd C:\percorso\Broadside-RT
 
 powershell -ExecutionPolicy Bypass -File scripts\play-nvidia.ps1 `
   -Exe 'D:\Games\MyDump\game_scarlett_master.exe' `
