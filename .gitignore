@@ -1,14 +1,15 @@
-# la tua configurazione, non va nel repository
-avvio.ini
-avvio-ultima-scelta.txt
+# user configuration, never in the repository
+pasta.ini
+pasta-ultima.txt
+pasta-preparato.txt
 
-# dati, log e cache del layer
+# layer data, logs and cache
 victory-data/
 *.log
 *.dmp
 
-# binari: si prendono dalle release del layer o si compilano.
-# Le DLL di NVIDIA e AMD non possono stare in un repository.
+# binaries: taken from the layer's releases or built.
+# NVIDIA and AMD DLLs cannot live in a repository.
 victory.exe
 victory-win10.exe
 nvidia-sdk/
