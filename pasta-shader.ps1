@@ -331,13 +331,19 @@ function CacheShaderOk {
     }
     foreach ($base in $posti) {
         if (-not $base) { continue }
-        $sh = Join-Path $base 'cache\shaders'
-        if (-not (Test-Path $sh)) { continue }
-        $quanti = @(Get-ChildItem $sh -Recurse -File -ErrorAction SilentlyContinue).Count
-        $lib = Join-Path $base 'cache\pipelines\host-pipelines.bin'
-        $dim = 0
-        if (Test-Path $lib) { $dim = (Get-Item $lib).Length }
-        if ($quanti -gt 0 -and $dim -gt 0) { return $true }
+        # A victory.toml names the cache folder itself; the launcher data folder holds it one
+        # level down. Both spellings are tried instead of guessing which one this is.
+        $radici = @($base)
+        if ((Split-Path $base -Leaf) -ne 'cache') { $radici += (Join-Path $base 'cache') }
+        foreach ($radice in $radici) {
+            $sh = Join-Path $radice 'shaders'
+            if (-not (Test-Path $sh)) { continue }
+            $quanti = @(Get-ChildItem $sh -Recurse -File -ErrorAction SilentlyContinue).Count
+            $lib = Join-Path $radice 'pipelines\host-pipelines.bin'
+            $dim = 0
+            if (Test-Path $lib) { $dim = (Get-Item $lib).Length }
+            if ($quanti -gt 0 -and $dim -gt 0) { return $true }
+        }
     }
     return $false
 }
